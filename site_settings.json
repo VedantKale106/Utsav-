@@ -11,19 +11,18 @@
   "blackout_dates": [],
   "map_url": "https://maps.app.goo.gl/wuiVtYXr9BGZxxi76?g_st=ac",
   "slots": [
-    {"key": "morning", "label": "Morning", "time": "9:00 AM - 1:00 PM", "price": 15999, "description": "Ideal for morning weddings, engagements, and daytime family functions.", "featured": false, "active": true},
-    {"key": "afternoon", "label": "Afternoon", "time": "1:00 PM - 5:00 PM", "price": 12999, "description": "Great for daytime birthdays, luncheons, and corporate gatherings.", "featured": false, "active": true},
-    {"key": "evening", "label": "Evening", "time": "5:00 PM - 9:00 PM", "price": 17999, "description": "Perfect for evening receptions, birthday parties, and social events.", "featured": false, "active": true},
-    {"key": "full_day", "label": "Full Day", "time": "9:00 AM - 9:00 PM", "price": 35999, "description": "Complete 12-hour access for grand celebrations and multi-ritual functions.", "featured": true, "active": true}
+    {"key": "morning", "label": "Morning", "time": "9:00 AM - 2:00 PM", "price": 6999, "description": "Ideal for morning weddings, engagements, and daytime family functions.", "featured": false, "active": true},
+    {"key": "evening", "label": "Evening", "time": "4:00 PM - 9:00 PM", "price": 9999, "description": "Perfect for evening receptions, birthday parties, and social events.", "featured": false, "active": true},
+    {"key": "full_day", "label": "Full Day", "time": "9:00 AM - 9:00 PM", "price": 19999, "description": "Complete 12-hour access for celebrations and multi-ritual functions.", "featured": true, "active": true}
   ],
   "highlights": [
-    {"title": "Full AC Hall & Dining", "description": "Centrally air-conditioned hall (up to 200 guests) & AC dining (75 per sitting)"},
+    {"title": "Full AC Hall & Dining", "description": "Centrally air-conditioned hall (up to 150 guests) & AC dining (75 per sitting)"},
     {"title": "Garden Lawn", "description": "Manicured garden lawn accommodating up to 75 guests"},
     {"title": "Power, Sound & Kitchen", "description": "Generator back-up (diesel extra if used), sound system & caterer kitchen with fridge"},
     {"title": "Parking & Rooms", "description": "10 four-wheelers & 50 two-wheelers parking, separate washrooms & common changing room"}
   ],
   "stats": [
-    {"value": "200", "label": "Max Guest Capacity"},
+    {"value": "150", "label": "Max Guest Capacity"},
     {"value": "75", "label": "Garden Lawn / Dining"},
     {"value": "10 + 50", "label": "4W & 2W Parking"},
     {"value": "15 Dec", "label": "Effective From 2026"}

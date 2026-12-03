@@ -2,7 +2,7 @@
 
 {% block meta %}
 <title>Utsav Banquet Hall — Satav Chowk, Tandulwadi Road, Baramati</title>
-<meta name="description" content="Utsav Banquet Hall at Satav Chowk, Tandulwadi Road, Baramati. AC hall &amp; garden lawn for intimate weddings, receptions, birthdays, family functions, and corporate events. Max 200 guests." />
+<meta name="description" content="Utsav Banquet Hall at Satav Chowk, Tandulwadi Road, Baramati. AC hall &amp; garden lawn for intimate weddings, receptions, birthdays, family functions, and corporate events. Max 150 guests." />
 {% endblock %}
 
 {% block content %}
@@ -48,7 +48,7 @@
 
     <p class="text-gold-100/80 text-sm md:text-base font-light max-w-2xl mx-auto mb-3 leading-relaxed">
       Intimate Weddings &bull; Reception &bull; Birthday &bull; Family Functions &bull; Corporate Events<br />
-      Max 200 Guests &bull; 75 Garden Lawn &bull; 75 AC Dining (per sitting)
+      Max 150 Guests &bull; 75 Garden Lawn &bull; 75 AC Dining (per sitting)
     </p>
     <p class="text-xs uppercase tracking-[0.25em] text-gold-300 font-semibold mb-8">
       {{ site.address }} &bull; Effective from Dec 15, 2026
@@ -100,7 +100,7 @@
       </h2>
       <div class="w-12 h-0.5 bg-gold-400 mb-6"></div>
       <p class="text-gray-600 leading-relaxed mb-6 text-sm md:text-base">
-        Located at {{ site.address }}, Utsav Banquet Hall features a fully air-conditioned hall (max 200 guests), AC dining area (75 guests per sitting), garden lawn (up to 75 guests), generator back-up (diesel charges extra if used), sound system, caterer kitchen with refrigerator (pure veg only), separate ladies &amp; gents washrooms, and a common changing room. Food, beverages, and decoration are arranged by the customer.
+        Located at {{ site.address }}, Utsav Banquet Hall features a fully air-conditioned hall (max 150 guests), AC dining area (75 guests per sitting), garden lawn (up to 75 guests), generator back-up (diesel charges extra if used), sound system, caterer kitchen with refrigerator (pure veg only), separate ladies &amp; gents washrooms, and a common changing room. Food, beverages, and decoration are arranged by the customer.
       </p>
       <a href="/about" class="inline-flex items-center gap-2 text-burgundy-800 font-semibold text-sm hover:text-gold-700 hover:gap-4 transition-all duration-300">
         Our Full Story
@@ -156,10 +156,10 @@
     <p class="text-xs text-burgundy-700 uppercase tracking-[0.3em] font-semibold mb-3">Transparent Pricing</p>
     <h2 class="font-display text-4xl md:text-5xl font-bold text-burgundy-950">Slots &amp; Rent</h2>
     <p class="text-gray-500 mt-4 text-sm max-w-2xl mx-auto">
-      100% of rent + Rs. 10,000 refundable security deposit payable at booking. Extra hours: Rs. 5,000/hr (never beyond 10:00 PM).
+      100% of rent + Rs. 10,000 refundable security deposit payable at booking. Extra hours: Rs. 2,000/hr (never beyond 10:00 PM).
     </p>
   </div>
-  <div class="grid sm:grid-cols-2 md:grid-cols-4 gap-6 reveal">
+  <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-6 reveal">
     {% for slot in site.slots if slot.active %}
     <div class="border rounded-2xl p-8 text-center transition-all duration-300 hover:-translate-y-2 hover:shadow-xl group {% if slot.featured %}bg-burgundy-900 text-ivory border-gold-400 shadow-lg{% else %}bg-white border-gold-200 hover:border-gold-400{% endif %}">
       <p class="text-xs uppercase tracking-[0.2em] font-semibold {% if slot.featured %}text-gold-300{% else %}text-burgundy-700{% endif %} mb-3">{{ slot.label }}</p>

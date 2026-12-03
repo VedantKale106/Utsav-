@@ -22,7 +22,7 @@ def normalize_phone(value):
 
 def reservation_keys(date_value, slot):
     if slot == "full_day":
-        return [f"{date_value}:full_day", f"{date_value}:morning", f"{date_value}:afternoon", f"{date_value}:evening"]
+        return [f"{date_value}:full_day", f"{date_value}:morning", f"{date_value}:evening"]
     return [f"{date_value}:{slot}", f"{date_value}:full_day"]
 
 

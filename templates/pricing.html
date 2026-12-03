@@ -2,7 +2,7 @@
 
 {% block meta %}
 <title>Pricing — Utsav Banquet Hall, Baramati</title>
-<meta name="description" content="Slots &amp; rent at {{ site.business_name }}: Morning (Rs. 15,999), Afternoon (Rs. 12,999), Evening (Rs. 17,999), Full Day (Rs. 35,999). Refundable security deposit Rs. 10,000." />
+<meta name="description" content="Slots &amp; rent at {{ site.business_name }}: Morning (Rs. 6,999), Evening (Rs. 9,999), Full Day (Rs. 19,999). Refundable security deposit Rs. 10,000." />
 {% endblock %}
 
 {% block content %}
@@ -18,11 +18,11 @@
 <section class="py-24 max-w-6xl mx-auto px-6">
   <div class="text-center mb-14 reveal">
     <p class="text-gray-500 text-sm max-w-2xl mx-auto">
-      Effective from <strong>Dec 15, 2026</strong>. 100% of rent plus a <strong>Rs. 10,000 refundable security deposit</strong> is payable at booking. Extra hours are charged at <strong>Rs. 5,000/hr</strong> (never beyond 10:00 PM).
+      Effective from <strong>Dec 15, 2026</strong>. 100% of rent plus a <strong>Rs. 10,000 refundable security deposit</strong> is payable at booking. Extra hours are charged at <strong>Rs. 2,000/hr</strong> (never beyond 10:00 PM).
     </p>
   </div>
 
-  <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 reveal">
+  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 reveal">
     {% for item in site.slots if item.active %}
     {% set is_featured = item.featured %}
     <div class="relative flex flex-col rounded-2xl overflow-hidden transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl
@@ -89,7 +89,7 @@
         ("What is included and not included in the rent?", "Included: Chairs, garden lawn (up to 75 guests), AC dining area (75 per sitting), full AC (hall & dining), generator back-up (diesel charges extra if used), kitchen with refrigerator for your caterer, sound system with speakers, separate washrooms for ladies and gents, and a common changing room. Not included: Food/catering, beverages, and decoration."),
         ("What is the cancellation and date change policy?", "Written cancellation refunds: 15 days to 1 month = 50% of rent; 5 to 14 days = 25% of rent; less than 5 days = no refund (more than 1 month as per signed form). Security deposit is refunded in full. One free date change is allowed with at least 15 days' notice."),
         ("Are non-veg food, alcohol, or late-night music allowed?", "No. Only pure vegetarian food is allowed (no non-veg or eggs). Alcohol, smoking, tobacco, weapons, and single-use plastic/thermocol are strictly prohibited. All music/DJ must stop at 10:00 PM sharp."),
-        ("What about decoration and extra hours?", "Decoration, set-up, and clearing must finish within the booked slot (no nails, screws, tape, glue, pins, or paint on walls/furniture). Extra hours are Rs. 5,000/hr only if the next slot is free, and never beyond 10:00 PM."),
+        ("What about decoration and extra hours?", "Decoration, set-up, and clearing must finish within the booked slot (no nails, screws, tape, glue, pins, or paint on walls/furniture). Extra hours are Rs. 2,000/hr only if the next slot is free, and never beyond 10:00 PM."),
       ] %}
       <details class="group border border-gold-100 rounded-xl overflow-hidden">
         <summary class="flex justify-between items-center px-6 py-4 cursor-pointer font-medium text-sm text-charcoal hover:bg-gold-50 transition-colors list-none">
