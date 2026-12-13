@@ -2,7 +2,7 @@
 
 {% block meta %}
 <title>Pricing — Utsav Banquet Hall, Baramati</title>
-<meta name="description" content="Slots &amp; rent at {{ site.business_name }}: Morning (Rs. 6,999), Evening (Rs. 9,999), Full Day (Rs. 19,999). Refundable security deposit Rs. 10,000." />
+<meta name="description" content="Slots &amp; rent at {{ site.business_name }}: {% for item in site.slots if item.active %}{{ item.label }} (Rs. {{ '{:,}'.format(item.price) }}){% if not loop.last %}, {% endif %}{% endfor %}. Refundable security deposit Rs. {{ '{:,}'.format(site.security_deposit) }}." />
 {% endblock %}
 
 {% block content %}

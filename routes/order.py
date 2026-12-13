@@ -4,8 +4,15 @@ from flask import Blueprint, request, jsonify
 from datetime import date as date_class, datetime, timezone
 from bson import ObjectId
 from db import get_db
-from booking_lifecycle import expire_pending_requests, normalize_phone, reserve_slot, request_expiry
-from site_settings import get_site_settings, slots_by_key
+from booking_lifecycle import (
+    expire_pending_requests,
+    find_booking_conflict,
+    normalize_phone,
+    release_slot,
+    request_expiry,
+    reserve_slot,
+)
+from site_settings import conflicting_slot_keys, get_site_settings, slots_by_key
 
 order_bp = Blueprint("order", __name__)
 
@@ -33,7 +40,8 @@ def create_booking_request():
     if len(phone) != 10 or not phone.isdigit() or phone[0] not in "6789":
         return jsonify({"error": "Enter a valid Indian mobile number."}), 400
 
-    slot_settings = slots_by_key(get_site_settings())
+    settings = get_site_settings()
+    slot_settings = slots_by_key(settings)
     if slot not in slot_settings:
         return jsonify({"error": "Invalid slot selected."}), 400
 
@@ -42,7 +50,7 @@ def create_booking_request():
     except ValueError:
         return jsonify({"error": "Invalid date format."}), 400
 
-    bookings_start = date_class.fromisoformat(get_site_settings().get("bookings_start_date", "2026-12-15"))
+    bookings_start = date_class.fromisoformat(settings.get("bookings_start_date", "2026-12-15"))
     min_date = max(date_class.today(), bookings_start)
     if booking_date < min_date:
         return jsonify({"error": f"Bookings start from {bookings_start.strftime('%d %B %Y')}."}), 400
@@ -51,23 +59,12 @@ def create_booking_request():
     try:
         db = get_db()
         expire_pending_requests(db)
-        bookings = db["bookings"]
-
-        if slot == "full_day":
-            conflict = bookings.find_one({"date": date_str})
-        else:
-            conflict = bookings.find_one({
-                "date": date_str,
-                "$or": [
-                    {"slot": slot},
-                    {"slot": "full_day"},
-                ]
-            })
+        conflicts = conflicting_slot_keys(slot, settings)
+        conflict = find_booking_conflict(db, date_str, slot, conflicts)
 
         if conflict:
             return jsonify({"error": "This slot was just booked by someone else. Please choose a different slot or date."}), 409
 
-        settings = get_site_settings()
         if date_str in settings.get("blackout_dates", []):
             return jsonify({"error": "This date is unavailable. Please choose another date."}), 409
 
@@ -86,7 +83,8 @@ def create_booking_request():
     # --- Create Booking Request ---
     try:
         booking_requests = db["booking_requests"]
-        
+        selected_slot = slot_settings[slot]
+
         request_id = ObjectId()
         request_doc = {
             "_id": request_id,
@@ -95,6 +93,9 @@ def create_booking_request():
             "phone_normalized": phone,
             "date": date_str,
             "slot": slot,
+            "slot_label": selected_slot["label"],
+            "slot_time": selected_slot["time"],
+            "price": selected_slot["price"],
             "event_type": event_type,
             "status": "pending",
             "expires_at": request_expiry(settings.get("pending_request_expiry_hours", 48)),
@@ -102,17 +103,15 @@ def create_booking_request():
             "consent_at": datetime.now(timezone.utc),
             "created_at": datetime.now(timezone.utc).isoformat(),
         }
-        if not reserve_slot(db, date_str, slot, str(request_id)):
+        if not reserve_slot(db, date_str, slot, str(request_id), conflicts):
             return jsonify({"error": "This slot was just requested by someone else. Please choose a different slot or date."}), 409
         try:
             booking_requests.insert_one(request_doc)
         except Exception:
-            from booking_lifecycle import release_slot
             release_slot(db, date_str, slot, str(request_id))
             raise
-        
+
         # WhatsApp redirect URL logic here or return success
-        selected_slot = slot_settings[slot]
         slot_display = f"{selected_slot['label']} ({selected_slot['time']})"
         whatsapp_message = "\n".join([
             "Hello Utsav Banquet Hall! I have sent a booking request.",
@@ -120,6 +119,7 @@ def create_booking_request():
             f"Phone: {phone}",
             f"Date: {date_str}",
             f"Slot: {slot_display}",
+            f"Rent: Rs. {selected_slot['price']:,}",
             f"Event: {event_type}",
             "Please confirm my booking.",
         ])

@@ -48,6 +48,9 @@
           <a href="{{ url_for('admin.dashboard') }}" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/5 transition-all">
             Admin Home
           </a>
+          <a href="{{ url_for('admin.slots') }}" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-yellow-500/15 text-yellow-400 border border-yellow-500/30 hover:bg-yellow-500/25 transition-all">
+            Slots &amp; Pricing
+          </a>
           <a href="/" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-yellow-400 hover:bg-yellow-500/10 transition-all">
             Check Live Review
           </a>
@@ -145,8 +148,28 @@
             </div>
             <div class="flex justify-between items-center text-sm">
               <span class="text-slate-400 font-medium">Time Slot</span>
-              <span class="px-3 py-1 bg-slate-900 text-white text-[10px] font-bold rounded-lg uppercase">{{ req.slot.replace('_', ' ') }}</span>
+              {% set req_slot = slot_lookup.get(req.slot, {}) %}
+              <span class="px-3 py-1 bg-slate-900 text-white text-[10px] font-bold rounded-lg uppercase">
+                {{ req.slot_label or req_slot.get('label') or req.slot.replace('_', ' ') }}
+              </span>
             </div>
+            {% if req.slot_time or req_slot.get('time') %}
+            <div class="flex justify-between items-center text-sm">
+              <span class="text-slate-400 font-medium">Timing</span>
+              <span class="text-slate-700 font-semibold text-xs">{{ req.slot_time or req_slot.get('time') }}</span>
+            </div>
+            {% endif %}
+            {% if req.price is defined and req.price %}
+            <div class="flex justify-between items-center text-sm">
+              <span class="text-slate-400 font-medium">Rent</span>
+              <span class="text-slate-900 font-bold text-xs">Rs. {{ "{:,}".format(req.price) }}</span>
+            </div>
+            {% elif req_slot.get('price') %}
+            <div class="flex justify-between items-center text-sm">
+              <span class="text-slate-400 font-medium">Rent</span>
+              <span class="text-slate-900 font-bold text-xs">Rs. {{ "{:,}".format(req_slot.get('price')) }}</span>
+            </div>
+            {% endif %}
             <div class="flex justify-between items-center text-sm">
               <span class="text-slate-400 font-medium">Contact</span>
               <a href="tel:{{ req.phone }}" class="text-blue-600 font-bold hover:underline">{{ req.phone }}</a>
@@ -286,7 +309,10 @@
                       <span class="w-2 h-2 rounded-full bg-green-500"></span>
                       <div>
                           <p class="text-slate-900 font-bold text-sm">{{ booking.event_type }}</p>
-                          <p class="text-slate-400 text-[10px] uppercase font-bold tracking-tighter">{{ booking.slot.replace('_', ' ') }}</p>
+                          {% set b_slot = slot_lookup.get(booking.slot, {}) %}
+                          <p class="text-slate-400 text-[10px] uppercase font-bold tracking-tighter">
+                            {{ booking.slot_label or b_slot.get('label') or booking.slot.replace('_', ' ') }}{% if booking.slot_time or b_slot.get('time') %} &bull; {{ booking.slot_time or b_slot.get('time') }}{% endif %}
+                          </p>
                       </div>
                   </div>
                 </td>
@@ -327,10 +353,13 @@
 </div>
 
 <script id="calendar-events-data" type="application/json">{{ calendar_events | tojson }}</script>
+<script id="slot-labels-data" type="application/json">{{ slot_labels | tojson }}</script>
 <script>
 (function () {
   const eventsDataEl = document.getElementById("calendar-events-data");
   const events = eventsDataEl ? JSON.parse(eventsDataEl.textContent || "[]") : [];
+  const slotLabelsEl = document.getElementById("slot-labels-data");
+  const SLOT_LABELS = slotLabelsEl ? JSON.parse(slotLabelsEl.textContent || "{}") : {};
 
   const viewCalBtn = document.getElementById("view-calendar-btn");
   const viewListBtn = document.getElementById("view-list-btn");
@@ -378,11 +407,6 @@
     "January", "February", "March", "April", "May", "June",
     "July", "August", "September", "October", "November", "December"
   ];
-  const SLOT_LABELS = {
-    morning: "Morning (9-1)",
-    evening: "Evening (4-9)",
-    full_day: "Full Day (9-9)"
-  };
 
   function pad2(n) { return n < 10 ? "0" + n : "" + n; }
 
@@ -419,7 +443,8 @@
         const badgeClass = ev.status === "pending"
           ? "bg-amber-100 text-amber-800"
           : (ev.status === "completed" ? "bg-slate-100 text-slate-700" : "bg-emerald-100 text-emerald-800");
-        const slotText = SLOT_LABELS[ev.slot] || ev.slot.replace("_", " ");
+        const slotText = ev.slot_label || SLOT_LABELS[ev.slot] || ev.slot.replace("_", " ");
+        const priceText = ev.price ? " &bull; Rs. " + Number(ev.price).toLocaleString("en-IN") : "";
         const callBtn = ev.call_url
           ? '<a href="' + escapeHtml(ev.call_url) + '" class="bg-blue-50 text-blue-700 hover:bg-blue-100 px-3 py-1.5 rounded-lg text-xs font-bold">Call</a>'
           : "";
@@ -433,7 +458,7 @@
                 '<span class="font-bold text-slate-900">' + escapeHtml(ev.name) + '</span>' +
                 '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase ' + badgeClass + '">' + escapeHtml(ev.status) + '</span>' +
               '</div>' +
-              '<p class="text-xs font-semibold text-slate-600">' + escapeHtml(ev.event_type) + ' &bull; ' + escapeHtml(slotText) + '</p>' +
+              '<p class="text-xs font-semibold text-slate-600">' + escapeHtml(ev.event_type) + ' &bull; ' + escapeHtml(slotText) + priceText + '</p>' +
               '<p class="text-xs text-slate-400 mt-0.5">' + escapeHtml(ev.phone) + '</p>' +
             '</div>' +
             '<div class="flex flex-wrap gap-2">' + callBtn + waBtn + '</div>' +
@@ -469,7 +494,8 @@
         : "text-xs font-bold text-slate-700";
 
       const pills = dayEvents.slice(0, 3).map(function (ev) {
-        const shortSlot = ev.slot === "full_day" ? "Full" : (ev.slot.charAt(0).toUpperCase() + ev.slot.slice(1, 4));
+        const shortLabel = ev.slot_short || (ev.slot === "full_day" ? "Full" : ev.slot.replace("_", " "));
+        const shortSlot = shortLabel.length > 6 ? shortLabel.slice(0, 4) : shortLabel;
         return '<div class="truncate rounded-md px-1.5 py-0.5 text-[10px] font-bold ' + pillStyle(ev) + '">' +
                  escapeHtml(shortSlot + ": " + ev.name) +
                '</div>';

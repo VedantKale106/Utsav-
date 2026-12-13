@@ -74,9 +74,9 @@
           </tr>
         </thead>
         <tbody class="divide-y divide-gold-100">
-          <tr><td class="py-3 px-4 font-semibold text-burgundy-950">पूर्ण दिवस</td><td class="py-3 px-4">सकाळी ९ ते रात्री ९</td><td class="py-3 px-4 font-semibold">₹१९,९९९</td></tr>
-          <tr><td class="py-3 px-4 font-semibold text-burgundy-950">सायंकाळ</td><td class="py-3 px-4">दुपारी ४ ते रात्री ९</td><td class="py-3 px-4 font-semibold">₹९,९९९</td></tr>
-          <tr><td class="py-3 px-4 font-semibold text-burgundy-950">सकाळ</td><td class="py-3 px-4">सकाळी ९ ते दुपारी २</td><td class="py-3 px-4 font-semibold">₹६,९९९</td></tr>
+          {% for item in site.slots if item.active %}
+          <tr><td class="py-3 px-4 font-semibold text-burgundy-950">{{ slot_label_marathi(item) }}</td><td class="py-3 px-4">{{ format_slot_time_marathi(item) }}</td><td class="py-3 px-4 font-semibold">{{ format_price_marathi(item.price) }}</td></tr>
+          {% endfor %}
         </tbody>
       </table>
     </div>
@@ -311,9 +311,9 @@
           </tr>
         </thead>
         <tbody class="divide-y divide-gold-100">
-          <tr><td class="py-3 px-4 font-semibold text-burgundy-950">Full Day</td><td class="py-3 px-4">9:00 AM to 9:00 PM</td><td class="py-3 px-4 font-semibold">Rs. 19,999</td></tr>
-          <tr><td class="py-3 px-4 font-semibold text-burgundy-950">Evening</td><td class="py-3 px-4">4:00 PM to 9:00 PM</td><td class="py-3 px-4 font-semibold">Rs. 9,999</td></tr>
-          <tr><td class="py-3 px-4 font-semibold text-burgundy-950">Morning</td><td class="py-3 px-4">9:00 AM to 2:00 PM</td><td class="py-3 px-4 font-semibold">Rs. 6,999</td></tr>
+          {% for item in site.slots if item.active %}
+          <tr><td class="py-3 px-4 font-semibold text-burgundy-950">{{ item.label }}</td><td class="py-3 px-4">{{ item.time }}</td><td class="py-3 px-4 font-semibold">Rs. {{ "{:,}".format(item.price) }}</td></tr>
+          {% endfor %}
         </tbody>
       </table>
     </div>

@@ -77,9 +77,10 @@
       }
 
       if (data.available) {
+        var priceText = data.price ? " (Rs. " + Number(data.price).toLocaleString("en-IN") + ")" : "";
         showAvailabilityStatus(
           "available",
-          "This slot is available on " + formatDate(date) + "."
+          "This slot is available on " + formatDate(date) + priceText + "."
         );
         setSlotBadge(slot, true);
       } else {

@@ -26,7 +26,15 @@ def reservation_keys(date_value, slot):
     return [f"{date_value}:{slot}", f"{date_value}:full_day"]
 
 
-def has_reservation(db, date_value, slot):
+def find_booking_conflict(db, date_value, slot, conflicting_slots=None):
+    bookings = db["bookings"]
+    if slot == "full_day":
+        return bookings.find_one({"date": date_value})
+    blocked = sorted(set(conflicting_slots or ()) | {slot, "full_day"})
+    return bookings.find_one({"date": date_value, "slot": {"$in": blocked}})
+
+
+def has_reservation(db, date_value, slot, conflicting_slots=None):
     reservation = db["calendar_reservations"].find_one({"_id": date_value})
     if not reservation:
         return False
@@ -34,7 +42,8 @@ def has_reservation(db, date_value, slot):
         return True
     if slot == "full_day":
         return bool(reservation.get("slots"))
-    return any(item.get("slot") == slot for item in reservation.get("slots", []))
+    blocked = set(conflicting_slots or ()) | {slot}
+    return any(item.get("slot") in blocked for item in reservation.get("slots", []))
 
 
 def reservation_owned(db, date_value, slot, owner_id):
@@ -46,18 +55,19 @@ def reservation_owned(db, date_value, slot, owner_id):
     return any(item.get("slot") == slot and item.get("owner_id") == owner_id for item in reservation.get("slots", []))
 
 
-def reserve_slot(db, date_value, slot, owner_id):
+def reserve_slot(db, date_value, slot, owner_id, conflicting_slots=None):
     collection = db["calendar_reservations"]
+    blocked = sorted(set(conflicting_slots or ()) | {slot})
     try:
         if slot == "full_day":
             result = collection.update_one(
-                {"_id": date_value, "full_day_owner": {"$exists": False}, "slots": {"$size": 0}},
+                {"_id": date_value, "full_day_owner": {"$exists": False}, "slots.0": {"$exists": False}},
                 {"$set": {"full_day_owner": owner_id}},
                 upsert=True,
             )
         else:
             result = collection.update_one(
-                {"_id": date_value, "full_day_owner": {"$exists": False}, "slots.slot": {"$ne": slot}},
+                {"_id": date_value, "full_day_owner": {"$exists": False}, "slots.slot": {"$nin": blocked}},
                 {"$push": {"slots": {"slot": slot, "owner_id": owner_id}}},
                 upsert=True,
             )

@@ -1,3 +1,4 @@
+from copy import deepcopy
 import os
 from datetime import date as date_class, datetime, timezone
 from urllib.parse import urlencode
@@ -7,8 +8,26 @@ from db import get_db
 from bson.objectid import ObjectId
 from bson.errors import InvalidId
 from werkzeug.security import check_password_hash, generate_password_hash
-from booking_lifecycle import expire_pending_requests, has_reservation, release_slot, reservation_owned, reserve_slot, utc_now
-from site_settings import get_site_settings
+from booking_lifecycle import (
+    expire_pending_requests,
+    find_booking_conflict,
+    has_reservation,
+    release_slot,
+    reservation_owned,
+    reserve_slot,
+    utc_now,
+)
+from site_settings import (
+    DEFAULT_SETTINGS,
+    conflicting_slot_keys,
+    format_time_range,
+    get_site_settings,
+    minutes_to_24h,
+    parse_time_to_minutes,
+    save_slots,
+    slots_by_key,
+    slugify_slot_key,
+)
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
 
@@ -43,6 +62,11 @@ def customer_whatsapp_url(booking_request, status_message="declined", reason="")
 
     site = get_site_settings()
     admin_phone = site.get("phone", "")
+    slot_key = booking_request.get("slot", "")
+    slot_info = slots_by_key(site, include_inactive=True).get(slot_key, {})
+    slot_label = booking_request.get("slot_label") or slot_info.get("label") or slot_key.replace("_", " ")
+    slot_time = booking_request.get("slot_time") or slot_info.get("time", "")
+    slot_display = f"{slot_label} ({slot_time})" if slot_time else slot_label
     if status_message == "accepted":
         outcome = "has been accepted"
         next_step = "Our team will contact you shortly with the next steps."
@@ -55,7 +79,7 @@ def customer_whatsapp_url(booking_request, status_message="declined", reason="")
     message = "\n".join([
         f"Hello {booking_request.get('name', '')},",
         f"This is {site.get('business_name', 'Utsav Banquet Hall')} ({admin_phone}).",
-        f"Your booking for {booking_request.get('date', '')} ({booking_request.get('slot', '').replace('_', ' ')}) {outcome}.",
+        f"Your booking for {booking_request.get('date', '')} ({slot_display}) {outcome}.",
         f"Reason: {reason}" if reason else "",
         next_step,
     ])
@@ -161,27 +185,47 @@ def dashboard():
     expire_pending_requests(db)
     requests = list(db["booking_requests"].find({"status": "pending"}).sort("date", 1))
     bookings = list(db["bookings"].find().sort("date", -1))
+    slot_lookup = slots_by_key(get_site_settings(), include_inactive=True)
+    slot_labels = {
+        key: (f"{info['label']} ({info['time']})" if info.get("time") else info.get("label", key))
+        for key, info in slot_lookup.items()
+    }
+
+    def event_slot_meta(doc):
+        key = doc.get("slot", "")
+        info = slot_lookup.get(key, {})
+        label = doc.get("slot_label") or info.get("label") or key.replace("_", " ").title()
+        time_str = doc.get("slot_time") or info.get("time", "")
+        return {
+            "slot_label": f"{label} ({time_str})" if time_str else label,
+            "slot_short": label,
+            "price": doc.get("price") if doc.get("price") is not None else info.get("price"),
+        }
 
     calendar_events = []
     for booking in bookings:
+        meta = event_slot_meta(booking)
         calendar_events.append({
             "id": str(booking.get("_id", "")),
             "name": booking.get("name", ""),
             "phone": booking.get("phone", ""),
             "date": str(booking.get("date", ""))[:10],
             "slot": booking.get("slot", ""),
+            **meta,
             "event_type": booking.get("event_type", ""),
             "status": booking.get("status", "confirmed"),
             "call_url": customer_call_url(booking),
             "whatsapp_url": customer_whatsapp_url(booking, "accepted"),
         })
     for req in requests:
+        meta = event_slot_meta(req)
         calendar_events.append({
             "id": str(req.get("_id", "")),
             "name": req.get("name", ""),
             "phone": req.get("phone", ""),
             "date": str(req.get("date", ""))[:10],
             "slot": req.get("slot", ""),
+            **meta,
             "event_type": req.get("event_type", ""),
             "status": "pending",
             "call_url": customer_call_url(req),
@@ -193,6 +237,8 @@ def dashboard():
         requests=requests,
         bookings=bookings,
         calendar_events=calendar_events,
+        slot_labels=slot_labels,
+        slot_lookup=slot_lookup,
         format_booking_date=format_booking_date,
         customer_call_url=customer_call_url,
         customer_whatsapp_url=customer_whatsapp_url,
@@ -215,13 +261,9 @@ def accept_request(req_id):
 
         date_str = req.get("date", "")
         slot = req.get("slot", "")
-        if slot == "full_day":
-            conflict = db["bookings"].find_one({"date": date_str})
-        else:
-            conflict = db["bookings"].find_one({
-                "date": date_str,
-                "$or": [{"slot": slot}, {"slot": "full_day"}],
-            })
+        settings = get_site_settings()
+        conflicts = conflicting_slot_keys(slot, settings)
+        conflict = find_booking_conflict(db, date_str, slot, conflicts)
         if conflict:
             return redirect(url_for("admin.dashboard", error="This slot is already booked."))
 
@@ -234,9 +276,9 @@ def accept_request(req_id):
             return redirect(url_for("admin.dashboard", error="This request has expired."))
 
         owns_reservation = reservation_owned(db, date_str, slot, str(request_id))
-        if has_reservation(db, date_str, slot) and not owns_reservation:
+        if has_reservation(db, date_str, slot, conflicts) and not owns_reservation:
             return redirect(url_for("admin.dashboard", error="This slot is no longer available."))
-        if not owns_reservation and not reserve_slot(db, date_str, slot, str(request_id)):
+        if not owns_reservation and not reserve_slot(db, date_str, slot, str(request_id), conflicts):
             return redirect(url_for("admin.dashboard", error="This slot is no longer available."))
 
         claimed = db["booking_requests"].update_one(
@@ -247,11 +289,15 @@ def accept_request(req_id):
             release_slot(db, date_str, slot, str(request_id))
             return redirect(url_for("admin.dashboard", error="This request was already processed."))
 
+        slot_info = slots_by_key(settings, include_inactive=True).get(slot, {})
         booking_doc = {
             "name": req.get("name", ""),
             "phone": req.get("phone", ""),
             "date": date_str,
             "slot": slot,
+            "slot_label": req.get("slot_label") or slot_info.get("label", slot.replace("_", " ").title()),
+            "slot_time": req.get("slot_time") or slot_info.get("time", ""),
+            "price": req.get("price") if req.get("price") is not None else slot_info.get("price"),
             "event_type": req.get("event_type", ""),
             "status": "confirmed",
             "created_at": req.get("created_at", utc_now().isoformat()),
@@ -383,6 +429,188 @@ def rejected():
     requests = list(db["booking_requests"].find({"status": {"$in": ["rejected", "cancelled", "expired"]}}).sort("date", -1))
     return render_template("admin_rejected.html", requests=requests)
 
+
+def _parse_slot_form(key, label, start_raw, end_raw, price_raw, description, featured, active):
+    label = (label or "").strip()[:40]
+    if not label:
+        return None, "Every slot must have a slot name."
+
+    start_m = parse_time_to_minutes(start_raw)
+    end_m = parse_time_to_minutes(end_raw)
+    if start_m is None or end_m is None:
+        return None, f"Choose valid start and end times for '{label}'."
+    if start_m >= end_m:
+        return None, f"End time must be after start time for '{label}'."
+
+    try:
+        price = int(price_raw)
+    except (TypeError, ValueError):
+        price = 0
+    if not 0 < price <= 10000000:
+        return None, f"Price for '{label}' must be between Rs. 1 and Rs. 1,00,00,000."
+
+    start_24 = minutes_to_24h(start_m)
+    end_24 = minutes_to_24h(end_m)
+    return {
+        "key": key,
+        "label": label,
+        "start_time": start_24,
+        "end_time": end_24,
+        "time": format_time_range(start_24, end_24),
+        "price": price,
+        "description": (description or "").strip()[:240],
+        "featured": bool(featured),
+        "active": bool(active),
+    }, None
+
+
+def _locked_slot_keys(db):
+    active_booking_slots = set(db["bookings"].distinct("slot", {"status": "confirmed"}))
+    pending_request_slots = set(db["booking_requests"].distinct("slot", {"status": "pending"}))
+    return active_booking_slots | pending_request_slots
+
+
+@admin_bp.route("/slots")
+def slots():
+    if not session.get("admin_logged_in"):
+        return redirect(url_for("admin.login"))
+
+    settings = get_site_settings()
+    try:
+        locked = _locked_slot_keys(get_db())
+    except Exception:
+        locked = set()
+    return render_template(
+        "admin_slots.html",
+        slots=settings.get("slots", []),
+        locked_slots=locked,
+    )
+
+
+@admin_bp.route("/slots/save", methods=["POST"])
+def save_slots_route():
+    if not session.get("admin_logged_in"):
+        return redirect(url_for("admin.login"))
+
+    settings = get_site_settings()
+    current_slots = settings.get("slots", [])
+    updated_slots = []
+
+    for item in current_slots:
+        key = item["key"]
+        parsed, error = _parse_slot_form(
+            key=key,
+            label=request.form.get(f"slot_label_{key}", ""),
+            start_raw=request.form.get(f"slot_start_{key}", ""),
+            end_raw=request.form.get(f"slot_end_{key}", ""),
+            price_raw=request.form.get(f"slot_price_{key}", "0"),
+            description=request.form.get(f"slot_description_{key}", ""),
+            featured=request.form.get(f"slot_featured_{key}") == "on",
+            active=request.form.get(f"slot_active_{key}") == "on",
+        )
+        if error:
+            return redirect(url_for("admin.slots", error=error))
+        updated_slots.append(parsed)
+
+    if not any(item["active"] for item in updated_slots):
+        return redirect(url_for("admin.slots", error="At least one booking slot must remain active."))
+
+    try:
+        save_slots(updated_slots)
+        audit(
+            get_db(),
+            "slots_updated",
+            details={"slots": [{"key": s["key"], "time": s["time"], "price": s["price"], "active": s["active"]} for s in updated_slots]},
+        )
+    except Exception:
+        return redirect(url_for("admin.slots", error="Could not save slots to MongoDB. Please try again."))
+
+    return redirect(url_for("admin.slots", msg="Slots and pricing updated in MongoDB."))
+
+
+@admin_bp.route("/slots/add", methods=["POST"])
+def add_slot():
+    if not session.get("admin_logged_in"):
+        return redirect(url_for("admin.login"))
+
+    settings = get_site_settings()
+    current_slots = list(settings.get("slots", []))
+    new_key = slugify_slot_key(
+        request.form.get("label", ""),
+        [item["key"] for item in current_slots],
+    )
+    parsed, error = _parse_slot_form(
+        key=new_key,
+        label=request.form.get("label", ""),
+        start_raw=request.form.get("start_time", ""),
+        end_raw=request.form.get("end_time", ""),
+        price_raw=request.form.get("price", "0"),
+        description=request.form.get("description", ""),
+        featured=request.form.get("featured") == "on",
+        active=request.form.get("active") == "on",
+    )
+    if error:
+        return redirect(url_for("admin.slots", error=error))
+
+    current_slots.append(parsed)
+    try:
+        save_slots(current_slots)
+        audit(
+            get_db(),
+            "slot_added",
+            details={"key": parsed["key"], "label": parsed["label"], "time": parsed["time"], "price": parsed["price"]},
+        )
+    except Exception:
+        return redirect(url_for("admin.slots", error="Could not add slot to MongoDB. Please try again."))
+
+    return redirect(url_for("admin.slots", msg=f"Added slot '{parsed['label']}' ({parsed['time']})."))
+
+
+@admin_bp.route("/slots/delete/<slot_key>", methods=["POST"])
+def delete_slot(slot_key):
+    if not session.get("admin_logged_in"):
+        return redirect(url_for("admin.login"))
+
+    settings = get_site_settings()
+    current_slots = list(settings.get("slots", []))
+    target = next((item for item in current_slots if item["key"] == slot_key), None)
+    if not target:
+        return redirect(url_for("admin.slots", error="Slot not found."))
+
+    remaining = [item for item in current_slots if item["key"] != slot_key]
+    if not any(item.get("active", True) for item in remaining):
+        return redirect(url_for("admin.slots", error="At least one active slot must remain on the website."))
+
+    db = get_db()
+    if slot_key in _locked_slot_keys(db):
+        return redirect(
+            url_for(
+                "admin.slots",
+                error=f"'{target['label']}' has confirmed bookings or pending requests. Deactivate it instead of deleting.",
+            )
+        )
+
+    try:
+        save_slots(remaining)
+        audit(db, "slot_deleted", details={"key": slot_key, "label": target.get("label", "")})
+    except Exception:
+        return redirect(url_for("admin.slots", error="Could not delete slot. Please try again."))
+
+    return redirect(url_for("admin.slots", msg=f"Deleted slot '{target['label']}'."))
+
+
+@admin_bp.route("/slots/reset", methods=["POST"])
+def reset_slots():
+    if not session.get("admin_logged_in"):
+        return redirect(url_for("admin.login"))
+
+    try:
+        save_slots(deepcopy(DEFAULT_SETTINGS["slots"]))
+        audit(get_db(), "slots_reset_to_default")
+    except Exception:
+        return redirect(url_for("admin.slots", error="Could not restore default slots."))
+
+    return redirect(url_for("admin.slots", msg="Restored default slots in MongoDB."))
 
 
 

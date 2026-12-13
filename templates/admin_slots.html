@@ -1,0 +1,392 @@
+{% extends "base.html" %}
+
+{% block meta %}
+<title>Manage Slots &amp; Pricing | Utsav Banquet Hall</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body { font-family: 'Plus Jakarta Sans', sans-serif; }
+  .glass-card {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div data-admin-dashboard class="min-h-screen bg-[#F8FAFC]">
+
+  <header class="pt-20 pb-24 bg-[#0F172A] relative overflow-hidden">
+    <div class="absolute top-0 right-0 -mt-20 -mr-20 w-96 h-96 bg-yellow-500/10 rounded-full blur-3xl"></div>
+    <div class="absolute bottom-0 left-0 -mb-20 -ml-20 w-72 h-72 bg-blue-500/10 rounded-full blur-3xl"></div>
+
+    <div class="max-w-7xl mx-auto px-6 relative z-10">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div>
+          <nav class="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-yellow-500 mb-4">
+            <a href="{{ url_for('admin.dashboard') }}" class="opacity-60 hover:opacity-100">Admin</a>
+            <span class="opacity-20">/</span>
+            <span>Slots &amp; Pricing</span>
+          </nav>
+          <h1 class="text-4xl md:text-5xl text-white font-extrabold tracking-tight">
+            Slots &amp; <span class="text-yellow-500">Pricing</span>
+          </h1>
+          <p class="text-slate-400 mt-3 max-w-xl">
+            Manage slot names, timings, and rent prices stored in MongoDB. Updates apply immediately across Home, Pricing, Booking, and Policy pages.
+          </p>
+        </div>
+
+        <div class="admin-header-actions flex flex-wrap items-center gap-3">
+          <a href="{{ url_for('admin.dashboard') }}" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/5 transition-all">
+            Admin Home
+          </a>
+          <a href="{{ url_for('admin.slots') }}" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-yellow-500/15 text-yellow-400 border border-yellow-500/30 transition-all">
+            Slots &amp; Pricing
+          </a>
+          <a href="/pricing" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-yellow-400 hover:bg-yellow-500/10 transition-all">
+            View Live Pricing
+          </a>
+          <a href="{{ url_for('admin.rejected') }}" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-red-400 hover:bg-red-500/10 transition-all">
+            Archive
+          </a>
+          <a href="{{ url_for('admin.change_password') }}" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/5 transition-all">
+            Password
+          </a>
+          <form method="POST" action="{{ url_for('admin.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ session.get('csrf_token', '') }}">
+            <button type="submit" class="bg-red-600 hover:bg-red-500 text-white px-6 py-2.5 rounded-xl transition-all shadow-lg shadow-red-900/20 text-sm font-bold">Sign Out</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="admin-stats grid grid-cols-2 md:grid-cols-4 gap-4 mt-12">
+        <div class="glass-card p-5 rounded-2xl">
+          <p class="text-slate-500 text-[10px] uppercase tracking-[0.2em] font-black">Configured Slots</p>
+          <div class="flex items-baseline gap-2 mt-1">
+            <p class="text-3xl text-white font-bold">{{ slots|length }}</p>
+            <span class="text-xs text-yellow-500 font-medium">Total</span>
+          </div>
+        </div>
+        <div class="glass-card p-5 rounded-2xl">
+          <p class="text-slate-500 text-[10px] uppercase tracking-[0.2em] font-black">Active on Site</p>
+          <div class="flex items-baseline gap-2 mt-1">
+            <p class="text-3xl text-white font-bold">{{ slots|selectattr('active')|list|length }}</p>
+            <span class="text-xs text-green-400 font-medium">Live</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-6 -mt-10 pb-20 relative z-20 space-y-12">
+
+    {% if request.args.get('error') or request.args.get('msg') %}
+    <div class="admin-status-stack flex flex-col gap-3">
+      {% if request.args.get('error') %}
+      <div class="admin-status-card p-4 bg-white border border-red-200 shadow-sm rounded-2xl flex items-center gap-4">
+        <div class="w-10 h-10 bg-red-50 rounded-full flex items-center justify-center text-red-500 flex-shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </div>
+        <p class="text-sm font-bold text-slate-700">{{ request.args.get('error') }}</p>
+      </div>
+      {% endif %}
+      {% if request.args.get('msg') %}
+      <div class="admin-status-card p-4 bg-white border border-green-200 shadow-sm rounded-2xl flex items-center gap-4">
+        <div class="w-10 h-10 bg-green-50 rounded-full flex items-center justify-center text-green-500 flex-shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+        </div>
+        <p class="text-sm font-bold text-slate-700">{{ request.args.get('msg') }}</p>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Edit Existing Slots -->
+    <section>
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <h2 class="text-2xl font-extrabold text-slate-900 flex items-center gap-3">
+          <span class="w-2 h-6 bg-yellow-500 rounded-full"></span>
+          Edit Current Slots &amp; Prices
+        </h2>
+        <form method="POST" action="{{ url_for('admin.reset_slots') }}" onsubmit="return confirm('Restore the 3 default slots (Morning, Evening, Full Day) and their default timings and prices?');">
+          <input type="hidden" name="csrf_token" value="{{ session.get('csrf_token', '') }}">
+          <button type="submit" class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-600 transition-all">
+            Restore Default Slots
+          </button>
+        </form>
+      </div>
+
+      {% for slot in slots %}
+      <form id="delete-slot-{{ slot.key }}" method="POST" action="{{ url_for('admin.delete_slot', slot_key=slot.key) }}" class="hidden">
+        <input type="hidden" name="csrf_token" value="{{ session.get('csrf_token', '') }}">
+      </form>
+      {% endfor %}
+
+      <form method="POST" action="{{ url_for('admin.save_slots_route') }}" class="space-y-6">
+        <input type="hidden" name="csrf_token" value="{{ session.get('csrf_token', '') }}">
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {% for slot in slots %}
+          <div class="bg-white border border-slate-200 rounded-[2rem] p-6 shadow-sm flex flex-col justify-between gap-5">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider {{ 'bg-emerald-100 text-emerald-700' if slot.active else 'bg-slate-100 text-slate-500' }}">
+                    {{ 'Active' if slot.active else 'Hidden' }}
+                  </span>
+                  <span class="text-[11px] font-mono text-slate-400">{{ slot.key }}</span>
+                </div>
+                {% if slot.key in locked_slots %}
+                <span class="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg" title="Has active bookings or pending requests">
+                  In Use
+                </span>
+                {% elif slots|length > 1 %}
+                <button
+                  type="submit"
+                  form="delete-slot-{{ slot.key }}"
+                  formnovalidate
+                  onclick="return confirm('Delete slot \'{{ slot.label }}\'?')"
+                  class="text-xs font-bold text-red-500 hover:text-red-700 hover:bg-red-50 px-2.5 py-1 rounded-lg transition-colors"
+                >
+                  Delete
+                </button>
+                {% endif %}
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Slot Name</label>
+                <input
+                  type="text"
+                  name="slot_label_{{ slot.key }}"
+                  value="{{ slot.label }}"
+                  maxlength="40"
+                  required
+                  class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:border-yellow-500 focus:ring-2 focus:ring-yellow-500/20"
+                />
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Start Time</label>
+                  <input
+                    type="time"
+                    name="slot_start_{{ slot.key }}"
+                    value="{{ slot.start_time }}"
+                    data-slot-start="{{ slot.key }}"
+                    required
+                    class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:border-yellow-500 focus:ring-2 focus:ring-yellow-500/20"
+                  />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">End Time</label>
+                  <input
+                    type="time"
+                    name="slot_end_{{ slot.key }}"
+                    value="{{ slot.end_time }}"
+                    data-slot-end="{{ slot.key }}"
+                    required
+                    class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:border-yellow-500 focus:ring-2 focus:ring-yellow-500/20"
+                  />
+                </div>
+              </div>
+
+              <p class="text-xs font-semibold text-slate-600 bg-slate-50 border border-slate-100 rounded-xl px-3 py-2" data-slot-preview="{{ slot.key }}">
+                Display Timing: <span class="text-slate-900">{{ slot.time }}</span>
+              </p>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Rent Price (Rs.)</label>
+                <input
+                  type="number"
+                  name="slot_price_{{ slot.key }}"
+                  value="{{ slot.price }}"
+                  min="1"
+                  max="10000000"
+                  required
+                  class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:border-yellow-500 focus:ring-2 focus:ring-yellow-500/20"
+                />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Description</label>
+                <textarea
+                  name="slot_description_{{ slot.key }}"
+                  rows="2"
+                  maxlength="240"
+                  class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-700 focus:outline-none focus:border-yellow-500 focus:ring-2 focus:ring-yellow-500/20"
+                >{{ slot.description }}</textarea>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs font-semibold text-slate-700">
+              <label class="inline-flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" name="slot_active_{{ slot.key }}" class="rounded border-slate-300 text-slate-900" {% if slot.active %}checked{% endif %}>
+                <span>Active on Website</span>
+              </label>
+              <label class="inline-flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" name="slot_featured_{{ slot.key }}" class="rounded border-slate-300 text-yellow-500" {% if slot.featured %}checked{% endif %}>
+                <span>Popular Badge</span>
+              </label>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+          <p class="text-xs text-slate-500">
+            Note: Overlapping timings between slots (and Full Day bookings) automatically block conflicting dates during customer booking.
+          </p>
+          <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm px-8 py-3.5 rounded-2xl transition-all shadow-md active:scale-95 whitespace-nowrap">
+            Save All Slot Changes
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Add New Slot -->
+    <section>
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-2xl font-extrabold text-slate-900 flex items-center gap-3">
+          <span class="w-2 h-6 bg-green-500 rounded-full"></span>
+          Add New Slot
+        </h2>
+      </div>
+
+      <form method="POST" action="{{ url_for('admin.add_slot') }}" class="bg-white border border-slate-200 rounded-[2rem] p-6 md:p-8 shadow-sm space-y-6">
+        <input type="hidden" name="csrf_token" value="{{ session.get('csrf_token', '') }}">
+
+        <div class="grid md:grid-cols-4 gap-5">
+          <div>
+            <label for="new-slot-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Slot Name</label>
+            <input
+              id="new-slot-label"
+              type="text"
+              name="label"
+              maxlength="40"
+              placeholder="e.g. Afternoon"
+              required
+              class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:border-yellow-500 focus:ring-2 focus:ring-yellow-500/20"
+            />
+          </div>
+
+          <div>
+            <label for="new-slot-start" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Start Time</label>
+            <input
+              id="new-slot-start"
+              type="time"
+              name="start_time"
+              value="12:00"
+              data-slot-start="__new__"
+              required
+              class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:border-yellow-500 focus:ring-2 focus:ring-yellow-500/20"
+            />
+          </div>
+
+          <div>
+            <label for="new-slot-end" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">End Time</label>
+            <input
+              id="new-slot-end"
+              type="time"
+              name="end_time"
+              value="16:00"
+              data-slot-end="__new__"
+              required
+              class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:border-yellow-500 focus:ring-2 focus:ring-yellow-500/20"
+            />
+          </div>
+
+          <div>
+            <label for="new-slot-price" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Rent Price (Rs.)</label>
+            <input
+              id="new-slot-price"
+              type="number"
+              name="price"
+              min="1"
+              max="10000000"
+              placeholder="e.g. 7999"
+              required
+              class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:border-yellow-500 focus:ring-2 focus:ring-yellow-500/20"
+            />
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-5 items-end">
+          <div class="md:col-span-2">
+            <label for="new-slot-desc" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Description (Optional)</label>
+            <input
+              id="new-slot-desc"
+              type="text"
+              name="description"
+              maxlength="240"
+              placeholder="Short description shown on the Pricing page"
+              class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-700 focus:outline-none focus:border-yellow-500 focus:ring-2 focus:ring-yellow-500/20"
+            />
+          </div>
+          <div class="text-xs font-semibold text-slate-600 bg-slate-50 border border-slate-100 rounded-xl px-3.5 py-3" data-slot-preview="__new__">
+            Display Timing: <span class="text-slate-900">12:00 PM - 4:00 PM</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-slate-100">
+          <div class="flex flex-wrap items-center gap-6 text-xs font-semibold text-slate-700">
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" name="active" checked class="rounded border-slate-300 text-slate-900">
+              <span>Active on Website</span>
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" name="featured" class="rounded border-slate-300 text-yellow-500">
+              <span>Popular Badge</span>
+            </label>
+          </div>
+          <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm px-8 py-3.5 rounded-2xl transition-all shadow-md active:scale-95">
+            Add Slot
+          </button>
+        </div>
+      </form>
+    </section>
+
+  </main>
+</div>
+
+<script>
+(function () {
+  function format12h(val) {
+    if (!val || val.indexOf(":") === -1) return "";
+    var parts = val.split(":");
+    var h = parseInt(parts[0], 10);
+    var m = parts[1] || "00";
+    if (isNaN(h)) return "";
+    var period = h < 12 ? "AM" : "PM";
+    var h12 = h % 12 || 12;
+    return h12 + ":" + m + " " + period;
+  }
+
+  function bindPreview(key) {
+    var startEl = document.querySelector('[data-slot-start="' + key + '"]');
+    var endEl = document.querySelector('[data-slot-end="' + key + '"]');
+    var previewEl = document.querySelector('[data-slot-preview="' + key + '"] span');
+    if (!startEl || !endEl || !previewEl) return;
+
+    function update() {
+      var s = format12h(startEl.value);
+      var e = format12h(endEl.value);
+      if (!s || !e) {
+        previewEl.textContent = "Select start and end times";
+      } else if (startEl.value >= endEl.value) {
+        previewEl.textContent = s + " - " + e + " (End time must be after start time)";
+      } else {
+        previewEl.textContent = s + " - " + e;
+      }
+    }
+
+    startEl.addEventListener("input", update);
+    endEl.addEventListener("input", update);
+    update();
+  }
+
+  document.querySelectorAll("[data-slot-start]").forEach(function (el) {
+    bindPreview(el.getAttribute("data-slot-start"));
+  });
+})();
+</script>
+{% endblock %}

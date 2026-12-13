@@ -4,7 +4,12 @@ from datetime import datetime, timedelta
 from hmac import compare_digest
 from flask import Flask, request, session, render_template, redirect, url_for
 from dotenv import load_dotenv
-from site_settings import get_site_settings
+from site_settings import (
+    format_price_marathi,
+    format_slot_time_marathi,
+    get_site_settings,
+    slot_label_marathi,
+)
 
 load_dotenv()
 
@@ -44,6 +49,9 @@ def inject_template_values():
         "current_year": datetime.now().year,
         "site": get_site_settings(),
         "lang": lang,
+        "slot_label_marathi": slot_label_marathi,
+        "format_slot_time_marathi": format_slot_time_marathi,
+        "format_price_marathi": format_price_marathi,
     }
 
 
