@@ -46,6 +46,8 @@ FLASK_DEBUG=0
 
 For Vercel, configure the same values in Project Settings > Environment Variables and use `COOKIE_SECURE=1`. Do not add `ADMIN_PASSWORD` when using `ADMIN_PASSWORD_HASH`.
 
+To generate correct public link previews, set `PUBLIC_BASE_URL` to the deployed HTTPS origin, for example `https://utsav.example.com` (without a trailing slash). The app uses absolute Open Graph and Twitter metadata and the `static/images/social-preview.jpg` 1200×630 preview image.
+
 ## Admin
 
 Open `/admin/login` and then use:

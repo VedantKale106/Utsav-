@@ -8,10 +8,26 @@
   <meta name="description" content="Utsav Banquet Hall at Satav Chowk, Tandulwadi Road, Baramati — AC hall &amp; garden lawn for intimate weddings, receptions, birthdays, family functions, and corporate events. Effective from Dec 15, 2026." />
   {% endblock %}
   <meta name="keywords" content="banquet hall baramati, utsav banquet, satav chowk tandulwadi road baramati, intimate wedding venue baramati, garden lawn baramati" />
-  <meta name="robots" content="index, follow" />
-  <meta property="og:title" content="Utsav Banquet Hall — Baramati" />
-  <meta property="og:description" content="AC Banquet Hall &amp; Garden Lawn at Satav Chowk, Tandulwadi Road, Baramati. Max 150 guests." />
+  <meta name="robots" content="{{ 'noindex, nofollow, noarchive' if is_admin_page else 'index, follow' }}" />
+  <link rel="canonical" href="{{ canonical_url }}" />
+
+  <!-- Social link previews -->
+  <meta property="og:site_name" content="{{ site.business_name }}" />
+  <meta property="og:title" content="{{ preview_title }}" />
+  <meta property="og:description" content="{{ preview_description }}" />
   <meta property="og:type" content="website" />
+  <meta property="og:url" content="{{ canonical_url }}" />
+  <meta property="og:image" content="{{ preview_image }}" />
+  <meta property="og:image:secure_url" content="{{ preview_image }}" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="en_IN" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{{ preview_title }}" />
+  <meta name="twitter:description" content="{{ preview_description }}" />
+  <meta name="twitter:image" content="{{ preview_image }}" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>

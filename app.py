@@ -45,10 +45,41 @@ def inject_template_values():
     lang = request.args.get("lang") or session.get("lang", "en")
     if lang not in ("en", "mr"):
         lang = "en"
+    site = get_site_settings()
+
+    preview_pages = {
+        "/": (
+            "Utsav Banquet Hall - Baramati",
+            "AC banquet hall and garden lawn for weddings, receptions, birthdays, family functions, and corporate events.",
+        ),
+        "/about": ("About Utsav Banquet Hall", "Discover Utsav Banquet Hall's AC hall, garden lawn, dining area, and event facilities."),
+        "/gallery": ("Utsav Banquet Hall Gallery", "Explore the hall, garden lawn, stage, dining area, and event setups at Utsav Banquet Hall."),
+        "/pricing": ("Banquet Hall Pricing - Utsav Banquet Hall", "View slot prices and booking options for Utsav Banquet Hall in Baramati."),
+        "/booking": ("Book Your Event - Utsav Banquet Hall", "Check availability and submit a booking request for Utsav Banquet Hall."),
+        "/privacy": ("Privacy Policy - Utsav Banquet Hall", "Read how Utsav Banquet Hall handles and protects customer information."),
+        "/terms": ("Booking Terms - Utsav Banquet Hall", "Read the booking rules and policies for Utsav Banquet Hall."),
+        "/admin/login": ("Admin Login - Utsav Banquet Hall", "Secure administrator access for Utsav Banquet Hall."),
+    }
+    preview_title, preview_description = preview_pages.get(
+        request.path,
+        ("Utsav Banquet Hall - Baramati", "AC banquet hall and garden lawn in Baramati."),
+    )
+
+    public_base_url = os.getenv("PUBLIC_BASE_URL", "").rstrip("/")
+    if not public_base_url:
+        public_base_url = request.host_url.rstrip("/")
+    canonical_url = f"{public_base_url}{request.path}"
+    preview_image = f"{public_base_url}/static/images/social-preview.jpg"
+
     return {
         "current_year": datetime.now().year,
-        "site": get_site_settings(),
+        "site": site,
         "lang": lang,
+        "preview_title": preview_title,
+        "preview_description": preview_description,
+        "canonical_url": canonical_url,
+        "preview_image": preview_image,
+        "is_admin_page": request.path.startswith("/admin"),
         "slot_label_marathi": slot_label_marathi,
         "format_slot_time_marathi": format_slot_time_marathi,
         "format_price_marathi": format_price_marathi,
