@@ -137,10 +137,15 @@ def gallery():
 def pricing():
     return render_template("pricing.html")
 
+@app.route("/packages")
+def packages():
+    return redirect(url_for("pricing") + "#packages")
+
 @app.route("/booking")
 def booking():
     slot = request.args.get("slot", "")
-    return render_template("booking.html", preselected_slot=slot)
+    package = request.args.get("package", "").lower().strip()
+    return render_template("booking.html", preselected_slot=slot, preselected_package=package)
 
 
 @app.route("/privacy")

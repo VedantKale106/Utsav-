@@ -91,7 +91,7 @@
           </div>
 
           <!-- Slot -->
-          <div class="mb-8">
+          <div class="mb-6">
             <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-3">Select Slot</label>
             <div class="grid grid-cols-2 gap-3" id="slot-grid">
               {% for slot in site.slots if slot.active %}
@@ -109,6 +109,92 @@
               {% endfor %}
             </div>
             <p class="error-msg text-red-500 text-xs mt-1 hidden" id="slot-error"></p>
+          </div>
+
+          <!-- Optional Celebration Package -->
+          <div class="mb-6 border border-gold-200 bg-ivory/70 rounded-2xl p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <label for="package" class="block text-xs font-semibold uppercase tracking-wider text-burgundy-800">
+                {{ 'सोहळा पॅकेज (ऐच्छिक)' if lang == 'mr' else 'Celebration Package (Optional)' }}
+              </label>
+              <a href="/pricing#packages" target="_blank" class="text-[11px] font-semibold text-burgundy-700 underline hover:text-gold-700">
+                {{ 'मेन्यू पहा' if lang == 'mr' else 'View Menus' }}
+              </a>
+            </div>
+            <div class="relative">
+              <select
+                id="package"
+                name="package"
+                class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-charcoal appearance-none focus:outline-none focus:border-gold-400 focus:ring-2 focus:ring-gold-100 transition-all bg-white"
+              >
+                <option value="" {% if not preselected_package %}selected{% endif %}>
+                  {{ 'फक्त हॉल स्लॉट (पॅकेज नाही)' if lang == 'mr' else 'Hall Slot Only (No Package)' }}
+                </option>
+                {% for pkg in site.packages if pkg.active %}
+                <option value="{{ pkg.key }}" {% if preselected_package == pkg.key %}selected{% endif %}>
+                  {% if lang == 'mr' %}
+                    {{ pkg.label_mr }} — ₹{{ pkg.price_per_person }}/व्यक्ती (100+ पाहुणे) · ₹{{ pkg.food_per_plate }}/प्लेट (<100)
+                  {% else %}
+                    {{ pkg.label }} — ₹{{ pkg.price_per_person }}/person (100+ guests) · ₹{{ pkg.food_per_plate }}/plate (<100)
+                  {% endif %}
+                </option>
+                {% endfor %}
+              </select>
+              <svg class="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </div>
+            <p class="error-msg text-red-500 text-xs mt-1 hidden" id="package-error"></p>
+
+            <!-- 8-Day Advance Notice -->
+            <div id="package-notice" class="mt-3 flex items-start gap-2 rounded-xl bg-burgundy-900/5 border border-burgundy-900/15 px-3.5 py-2.5 text-xs text-burgundy-900">
+              <svg class="w-4 h-4 text-burgundy-700 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              <span>
+                {% if lang == 'mr' %}
+                  पॅकेज घेण्यासाठी कार्यक्रमापूर्वी किमान <strong>{{ site.package_advance_days or 8 }} दिवस आधी</strong> बुकिंग करणे किंवा कळवणे आवश्यक आहे.
+                {% else %}
+                  For any package, please <strong>book or inform us at least {{ site.package_advance_days or 8 }} days earlier</strong> before the event date.
+                {% endif %}
+              </span>
+            </div>
+
+            <!-- Guest Count & Live Estimate (visible when package selected) -->
+            <div id="package-details" class="mt-4 hidden space-y-3">
+              <div>
+                <label for="guest_count" class="block text-xs font-semibold uppercase tracking-wider text-gray-600 mb-1.5">
+                  {{ 'अंदाजित पाहुण्यांची संख्या (1 ते 150)' if lang == 'mr' else 'Expected Guests (1 to 150)' }}
+                </label>
+                <input
+                  type="number"
+                  id="guest_count"
+                  name="guest_count"
+                  min="1"
+                  max="150"
+                  value="100"
+                  placeholder="e.g. 100"
+                  class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-charcoal bg-white focus:outline-none focus:border-gold-400 focus:ring-2 focus:ring-gold-100 transition-all"
+                />
+                <p class="error-msg text-red-500 text-xs mt-1 hidden" id="guest_count-error"></p>
+              </div>
+              <div class="bg-white border border-gold-200 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                <div>
+                  <p class="text-[11px] font-bold uppercase tracking-wider text-burgundy-700">
+                    {{ 'अंदाजित पॅकेज रक्कम' if lang == 'mr' else 'Estimated Package Total' }}
+                  </p>
+                  <p id="package-estimate-breakdown" class="text-xs text-gray-500"></p>
+                </div>
+                <p id="package-estimate-total" class="font-display text-2xl font-bold text-burgundy-900"></p>
+              </div>
+              <p class="text-[11px] text-gray-500">
+                {% if lang == 'mr' %}
+                  टीप: पॅकेजमध्ये एक स्लॉट (सकाळी 9–दुपारी 1 किंवा सायं. 4–रात्री 9), उपलब्ध डेकोरेशन व शुद्ध शाकाहारी बुफे समाविष्ट आहे.
+                {% else %}
+                  Note: Packages include one slot (9 AM–1 PM or 4 PM–9 PM), available decoration &amp; pure veg buffet. Online payment only.
+                {% endif %}
+              </p>
+            </div>
           </div>
 
             <label class="flex items-start gap-3 mb-6 text-xs text-gray-500">
@@ -176,6 +262,38 @@
         </div>
       </div>
 
+      <!-- Packages quick ref -->
+      <div class="bg-[#f5ecda] border border-gold-300 text-charcoal rounded-3xl p-7">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <h3 class="font-display text-lg font-semibold text-burgundy-900">
+            {{ 'सोहळा पॅकेजेस' if lang == 'mr' else 'Celebration Packages' }}
+          </h3>
+          <a href="/pricing#packages" class="text-[11px] font-semibold text-burgundy-700 underline">
+            {{ 'सविस्तर' if lang == 'mr' else 'Details' }}
+          </a>
+        </div>
+        <ul class="space-y-2.5 text-sm">
+          {% for pkg in site.packages if pkg.active %}
+          <li class="flex justify-between items-center py-1.5 border-b border-gold-300/60 last:border-0">
+            <div>
+              <p class="font-semibold text-burgundy-950">{{ pkg.label_mr if lang == 'mr' else pkg.label }}</p>
+              <p class="text-[11px] text-gray-600">
+                {{ '100+ पाहुणे' if lang == 'mr' else '100+ guests' }} &bull; &lt;100: ₹{{ pkg.food_per_plate }}/{{ 'प्लेट' if lang == 'mr' else 'plate' }}
+              </p>
+            </div>
+            <p class="text-burgundy-800 font-bold">₹{{ pkg.price_per_person }}<span class="text-[10px] font-normal text-gray-600">/{{ 'व्यक्ती' if lang == 'mr' else 'pp' }}</span></p>
+          </li>
+          {% endfor %}
+        </ul>
+        <p class="mt-4 text-xs text-burgundy-900 bg-white/75 border border-gold-200 rounded-xl px-3.5 py-2.5">
+          {% if lang == 'mr' %}
+            <strong>{{ site.package_advance_days or 8 }} दिवस आधी सूचना:</strong> पॅकेजसाठी किमान {{ site.package_advance_days or 8 }} दिवस आधी बुकिंग आवश्यक.
+          {% else %}
+            <strong>{{ site.package_advance_days or 8 }}-Day Notice:</strong> Please book or inform at least {{ site.package_advance_days or 8 }} days before your event to take a package.
+          {% endif %}
+        </p>
+      </div>
+
       <!-- Process Steps -->
       <div class="bg-ivory border border-gold-100 rounded-3xl p-7">
         <h3 class="font-semibold text-charcoal mb-5 text-sm uppercase tracking-widest">How It Works</h3>
@@ -240,5 +358,12 @@
 {% endblock %}
 
 {% block scripts %}
+<script id="booking-packages-data" type="application/json">{{ {
+  "packages": site.packages,
+  "below_100": site.package_below_100,
+  "advance_days": site.package_advance_days or 8,
+  "bookings_start": site.bookings_start_date or "2026-12-15",
+  "lang": lang
+} | tojson }}</script>
 <script src="/static/js/booking.js"></script>
 {% endblock %}

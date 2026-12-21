@@ -26,5 +26,106 @@
     {"value": "75", "label": "Garden Lawn / Dining"},
     {"value": "10 + 50", "label": "4W & 2W Parking"},
     {"value": "15 Dec", "label": "Effective From 2026"}
+  ],
+  "package_advance_days": 8,
+  "package_below_100": {
+    "hall_rent": 15000,
+    "decoration": 10000
+  },
+  "package_inclusions": [
+    {"en": "One hall slot: 9 AM–1 PM or 4 PM–9 PM", "mr": "एक स्लॉट हॉल: सकाळी 9–दुपारी 1 किंवा सायं. 4–रात्री 9"},
+    {"en": "AC Hall & AC Dining Hall", "mr": "एसी हॉल व एसी डायनिंग हॉल"},
+    {"en": "Garden Lawn", "mr": "गार्डन लॉन"},
+    {"en": "Chairs, Generator & Kitchen", "mr": "खुर्च्या, जनरेटर व किचन"},
+    {"en": "Available Decoration", "mr": "उपलब्ध डेकोरेशन"},
+    {"en": "Pure Veg Buffet, 3 waiters at counter", "mr": "शुद्ध शाकाहारी बुफे, काउंटरवर 3 वेटर"}
+  ],
+  "package_terms": [
+    {"en": "Package bookings require informing or booking at least 8 days in advance.", "mr": "कोणतेही पॅकेज घेण्यासाठी कार्यक्रमापूर्वी किमान 8 दिवस आधी बुकिंग करणे किंवा कळवणे आवश्यक आहे."},
+    {"en": "Package rates apply for 100 or more guests, including hall rent and available decoration.", "mr": "पॅकेज दर 100 किंवा अधिक पाहुण्यांसाठी, त्यात हॉल भाडे व उपलब्ध डेकोरेशन समाविष्ट."},
+    {"en": "Additional charges apply for decoration beyond the available decoration.", "mr": "उपलब्ध डेकोरेशनव्यतिरिक्त डेकोरेशन केल्यास अतिरिक्त शुल्क."},
+    {"en": "Pure vegetarian hall. Alcohol is strictly prohibited on the premises.", "mr": "शुद्ध शाकाहारी हॉल. परिसरात मद्यपान सक्त मनाई."},
+    {"en": "Online payment only.", "mr": "पेमेंट फक्त ऑनलाईन."}
+  ],
+  "packages": [
+    {
+      "key": "silver",
+      "label": "Silver",
+      "label_mr": "सिल्व्हर",
+      "tagline": "Simple & Tasty",
+      "tagline_mr": "साधे व चविष्ट",
+      "badge": "",
+      "badge_mr": "",
+      "price_per_person": 425,
+      "food_per_plate": 175,
+      "min_guests_for_package": 100,
+      "featured": false,
+      "active": true,
+      "theme": "silver",
+      "menu": [
+        {"en": "Sweet Dish: 1", "mr": "गोड पदार्थ: 1"},
+        {"en": "Dry Veg: 1", "mr": "सुकी भाजी: 1"},
+        {"en": "Gravy Veg: 1", "mr": "रस्सा भाजी: 1"},
+        {"en": "Puri or Chapati", "mr": "पुरी किंवा चपाती"},
+        {"en": "Varan (Dal)", "mr": "वरण"},
+        {"en": "Rice", "mr": "भात"},
+        {"en": "Papad", "mr": "पापड"},
+        {"en": "Water Bottle", "mr": "पाणी बॉटल"}
+      ]
+    },
+    {
+      "key": "golden",
+      "label": "Golden",
+      "label_mr": "गोल्डन",
+      "tagline": "Family Choice",
+      "tagline_mr": "कौटुंबिक पसंती",
+      "badge": "Most Popular",
+      "badge_mr": "सर्वाधिक पसंती",
+      "price_per_person": 520,
+      "food_per_plate": 270,
+      "min_guests_for_package": 100,
+      "featured": true,
+      "active": true,
+      "theme": "gold",
+      "menu": [
+        {"en": "Mini Batatavade, Kanda Bhaji or Gol Bhaji (any one)", "mr": "छोटे बटाटेवडे, कांदा भजी किंवा गोल भजी (कोणतेही एक)"},
+        {"en": "Sweet Dishes: 2", "mr": "गोड पदार्थ: 2"},
+        {"en": "Dry Veg: 1", "mr": "सुकी भाजी: 1"},
+        {"en": "Gravy Veg: 1 (Paneer)", "mr": "रस्सा भाजी: 1 (पनीर)"},
+        {"en": "Chapati or Puri", "mr": "चपाती किंवा पुरी"},
+        {"en": "Pulao Rice", "mr": "पुलाव राईस"},
+        {"en": "Papad", "mr": "पापड"},
+        {"en": "Salad", "mr": "सॅलड"},
+        {"en": "Water Bottle", "mr": "पाणी बॉटल"}
+      ]
+    },
+    {
+      "key": "platinum",
+      "label": "Platinum",
+      "label_mr": "प्लॅटिनम",
+      "tagline": "Royal Celebration",
+      "tagline_mr": "शाही उत्सव",
+      "badge": "",
+      "badge_mr": "",
+      "price_per_person": 580,
+      "food_per_plate": 330,
+      "min_guests_for_package": 100,
+      "featured": false,
+      "active": true,
+      "theme": "platinum",
+      "menu": [
+        {"en": "Welcome Drink", "mr": "वेलकम ड्रिंक"},
+        {"en": "Starter: 1", "mr": "स्टार्टर: 1"},
+        {"en": "Mini Batatavade, Kanda Bhaji or Gol Bhaji (any one)", "mr": "छोटे बटाटेवडे, कांदा भजी किंवा गोल भजी (कोणतेही एक)"},
+        {"en": "Sweet Dishes: 2", "mr": "गोड पदार्थ: 2"},
+        {"en": "Dry Veg: 1", "mr": "सुकी भाजी: 1"},
+        {"en": "Gravy Veg: 2", "mr": "रस्सा भाजी: 2"},
+        {"en": "Chapati, Puri & Phulke", "mr": "चपाती, पुरी आणि फुलके"},
+        {"en": "Veg Biryani", "mr": "व्हेज बिर्याणी"},
+        {"en": "Papad", "mr": "पापड"},
+        {"en": "Salad", "mr": "सॅलड"},
+        {"en": "Bisleri Water Bottle (200 ml)", "mr": "बिसलेरी पाणी बॉटल (200 मि.ली.)"}
+      ]
+    }
   ]
 }

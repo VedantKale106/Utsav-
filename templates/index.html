@@ -180,6 +180,77 @@
 </section>
 
 <!-- ============================================================
+     CELEBRATION PACKAGES TEASER
+============================================================ -->
+<section class="py-24 bg-[#f5ecda]/65 border-y border-gold-200/80">
+  <div class="max-w-6xl mx-auto px-6">
+    <div class="text-center mb-12 reveal">
+      <p class="text-xs text-burgundy-700 uppercase tracking-[0.3em] font-semibold mb-3">
+        {{ 'सोहळा पॅकेजेस · शुद्ध शाकाहारी बुफे' if lang == 'mr' else 'All-Inclusive · Pure Veg Buffet' }}
+      </p>
+      <h2 class="font-display text-4xl md:text-5xl font-bold text-burgundy-950">
+        {{ 'सोहळा पॅकेजेस' if lang == 'mr' else 'Celebration Packages' }}
+      </h2>
+      <p class="text-gray-600 mt-4 text-sm max-w-2xl mx-auto">
+        {% if lang == 'mr' %}
+          हॉल स्लॉट, उपलब्ध डेकोरेशन आणि शुद्ध शाकाहारी बुफे एकाच पॅकेजमध्ये.
+        {% else %}
+          Hall slot, available decoration, garden lawn, and pure veg buffet with 3 waiters — all in one package.
+        {% endif %}
+      </p>
+      <div class="inline-flex items-center gap-2 mt-5 bg-burgundy-900 text-gold-200 border border-gold-400/50 rounded-full px-5 py-2 text-xs font-semibold">
+        <svg class="w-4 h-4 text-gold-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        {{ 'पॅकेजसाठी किमान ' ~ (site.package_advance_days or 8) ~ ' दिवस आधी बुकिंग किंवा सूचना आवश्यक' if lang == 'mr' else 'Book or inform at least ' ~ (site.package_advance_days or 8) ~ ' days earlier for packages' }}
+      </div>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6 reveal">
+      {% for pkg in site.packages if pkg.active %}
+      {% set is_gold = pkg.theme == 'gold' or pkg.featured %}
+      <div class="rounded-2xl p-7 text-center transition-all duration-300 hover:-translate-y-2 hover:shadow-xl relative
+        {% if is_gold %}bg-burgundy-900 text-ivory border-2 border-gold-400 shadow-lg{% else %}bg-white border border-gold-200 hover:border-gold-400{% endif %}">
+        {% if pkg.badge or pkg.badge_mr %}
+        <span class="absolute top-3 right-3 gold-pill-btn text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
+          {{ pkg.badge_mr if lang == 'mr' else pkg.badge }}
+        </span>
+        {% endif %}
+        <p class="text-xs uppercase tracking-[0.2em] font-semibold {% if is_gold %}text-gold-300{% else %}text-burgundy-700{% endif %} mb-1">
+          {{ pkg.label_mr if lang == 'mr' else pkg.label }}
+        </p>
+        <p class="text-[11px] {% if is_gold %}text-gold-100/70{% else %}text-gray-400{% endif %} mb-4">
+          {{ pkg.tagline_mr if lang == 'mr' else pkg.tagline }}
+        </p>
+        <p class="font-display text-4xl font-bold {% if is_gold %}text-gold-200{% else %}text-burgundy-950{% endif %} mb-1">
+          ₹{{ "{:,}".format(pkg.price_per_person) }}
+        </p>
+        <p class="text-xs {% if is_gold %}text-gold-100/75{% else %}text-gray-500{% endif %} mb-6">
+          {{ 'प्रति व्यक्ती (100+ पाहुणे)' if lang == 'mr' else 'per person (100+ guests)' }}
+        </p>
+        <a
+          href="/booking?package={{ pkg.key }}"
+          class="block text-xs uppercase tracking-widest py-2.5 px-4 rounded-full font-semibold transition-all duration-300
+                 {% if is_gold %}gold-pill-btn{% else %}border border-gold-400 text-burgundy-800 hover:bg-burgundy-900 hover:text-gold-200 hover:border-burgundy-900{% endif %}"
+        >
+          {{ 'बुक करा' if lang == 'mr' else 'Select Package' }}
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="text-center mt-10 reveal">
+      <a href="/pricing#packages" class="inline-flex items-center gap-2 text-burgundy-900 font-semibold text-sm hover:text-gold-700 transition-colors">
+        {{ 'संपूर्ण मेन्यू व 100 पेक्षा कमी पाहुण्यांचे दर पहा' if lang == 'mr' else 'View full menus & pricing for under 100 guests' }}
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
      CTA BANNER
 ============================================================ -->
 <section class="py-24 bg-gradient-to-r from-burgundy-950 via-burgundy-900 to-burgundy-800 relative overflow-hidden border-y border-gold-400/25">

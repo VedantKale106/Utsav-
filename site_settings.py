@@ -248,6 +248,49 @@ def slots_by_key(settings=None, include_inactive=False):
     return {slot["key"]: slot for slot in slots}
 
 
+def active_packages(settings=None):
+    settings = settings or get_site_settings()
+    return [pkg for pkg in settings.get("packages", []) if pkg.get("active", True)]
+
+
+def packages_by_key(settings=None, include_inactive=False):
+    settings = settings or get_site_settings()
+    packages = settings.get("packages", []) if include_inactive else active_packages(settings)
+    return {pkg["key"]: pkg for pkg in packages}
+
+
+def calculate_package_estimate(package, guest_count, settings=None):
+    settings = settings or get_site_settings()
+    guests = int(guest_count)
+    min_guests = int(package.get("min_guests_for_package", 100))
+    if guests >= min_guests:
+        unit_rate = int(package.get("price_per_person", 0))
+        return {
+            "rate_type": "package",
+            "guest_count": guests,
+            "unit_rate": unit_rate,
+            "hall_rent": 0,
+            "decoration": 0,
+            "food_total": guests * unit_rate,
+            "total": guests * unit_rate,
+        }
+
+    below_100 = settings.get("package_below_100", {})
+    hall_rent = int(below_100.get("hall_rent", 15000))
+    decoration = int(below_100.get("decoration", 10000))
+    food_rate = int(package.get("food_per_plate", 0))
+    food_total = guests * food_rate
+    return {
+        "rate_type": "below_100",
+        "guest_count": guests,
+        "unit_rate": food_rate,
+        "hall_rent": hall_rent,
+        "decoration": decoration,
+        "food_total": food_total,
+        "total": hall_rent + decoration + food_total,
+    }
+
+
 def conflicting_slot_keys(slot_key, settings=None):
     settings = settings or get_site_settings()
     all_slots = settings.get("slots", [])

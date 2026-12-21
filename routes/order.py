@@ -1,7 +1,7 @@
 import os
 from urllib.parse import urlencode
 from flask import Blueprint, request, jsonify
-from datetime import date as date_class, datetime, timezone
+from datetime import date as date_class, datetime, timedelta, timezone
 from bson import ObjectId
 from db import get_db
 from booking_lifecycle import (
@@ -12,7 +12,13 @@ from booking_lifecycle import (
     request_expiry,
     reserve_slot,
 )
-from site_settings import conflicting_slot_keys, get_site_settings, slots_by_key
+from site_settings import (
+    calculate_package_estimate,
+    conflicting_slot_keys,
+    get_site_settings,
+    packages_by_key,
+    slots_by_key,
+)
 
 order_bp = Blueprint("order", __name__)
 
@@ -27,6 +33,8 @@ def create_booking_request():
     date_str = data.get("date", "").strip()
     slot = data.get("slot", "").lower().strip()
     event_type = data.get("event_type", "").strip()
+    package_key = str(data.get("package") or "").lower().strip()
+    raw_guest_count = data.get("guest_count")
     consent = data.get("consent") is True
 
     # --- Validate required fields ---
@@ -53,7 +61,35 @@ def create_booking_request():
     bookings_start = date_class.fromisoformat(settings.get("bookings_start_date", "2026-12-15"))
     min_date = max(date_class.today(), bookings_start)
     if booking_date < min_date:
-        return jsonify({"error": f"Bookings start from {bookings_start.strftime('%d %B %Y')}."}), 400
+        return jsonify({"error": f"Bookings start from {min_date.strftime('%d %B %Y')}."}), 400
+
+    # --- Validate optional Celebration Package & 8-day advance notice ---
+    selected_package = None
+    package_estimate = None
+    if package_key:
+        pkg_settings = packages_by_key(settings)
+        if package_key not in pkg_settings:
+            return jsonify({"error": "Invalid package selected."}), 400
+        selected_package = pkg_settings[package_key]
+
+        advance_days = int(settings.get("package_advance_days", 8))
+        package_min_date = max(min_date, date_class.today() + timedelta(days=advance_days))
+        if booking_date < package_min_date:
+            return jsonify({
+                "error": (
+                    f"Celebration packages require booking or informing at least {advance_days} days earlier. "
+                    f"Earliest eligible date: {package_min_date.strftime('%d %B %Y')}."
+                )
+            }), 400
+
+        try:
+            guest_count = int(raw_guest_count)
+        except (TypeError, ValueError):
+            return jsonify({"error": "Please enter a valid number of guests (1 to 150)."}), 400
+        if guest_count < 1 or guest_count > 150:
+            return jsonify({"error": "Guest count must be between 1 and 150."}), 400
+
+        package_estimate = calculate_package_estimate(selected_package, guest_count, settings)
 
     # --- Re-check availability (atomic guard before creating request) ---
     try:
@@ -103,6 +139,17 @@ def create_booking_request():
             "consent_at": datetime.now(timezone.utc),
             "created_at": datetime.now(timezone.utc).isoformat(),
         }
+        if selected_package and package_estimate:
+            request_doc.update({
+                "package": selected_package["key"],
+                "package_label": selected_package["label"],
+                "guest_count": package_estimate["guest_count"],
+                "package_rate_type": package_estimate["rate_type"],
+                "package_unit_rate": package_estimate["unit_rate"],
+                "package_hall_rent": package_estimate["hall_rent"],
+                "package_decoration": package_estimate["decoration"],
+                "package_estimate": package_estimate["total"],
+            })
         if not reserve_slot(db, date_str, slot, str(request_id), conflicts):
             return jsonify({"error": "This slot was just requested by someone else. Please choose a different slot or date."}), 409
         try:
@@ -113,16 +160,25 @@ def create_booking_request():
 
         # WhatsApp redirect URL logic here or return success
         slot_display = f"{selected_slot['label']} ({selected_slot['time']})"
-        whatsapp_message = "\n".join([
+        message_lines = [
             "Hello Utsav Banquet Hall! I have sent a booking request.",
             f"Name: {name}",
             f"Phone: {phone}",
             f"Date: {date_str}",
             f"Slot: {slot_display}",
-            f"Rent: Rs. {selected_slot['price']:,}",
+        ]
+        if selected_package and package_estimate:
+            message_lines.extend([
+                f"Package: {selected_package['label']} ({package_estimate['guest_count']} guests)",
+                f"Estimated Package Total: Rs. {package_estimate['total']:,}",
+            ])
+        else:
+            message_lines.append(f"Rent: Rs. {selected_slot['price']:,}")
+        message_lines.extend([
             f"Event: {event_type}",
             "Please confirm my booking.",
         ])
+        whatsapp_message = "\n".join(message_lines)
         whatsapp_number = os.getenv("WHATSAPP_NUMBER", "")
         whatsapp_url = ""
         if whatsapp_number.isdigit():

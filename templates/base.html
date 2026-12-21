@@ -106,7 +106,7 @@
       </a>
 
       <!-- Desktop Menu -->
-      <ul class="hidden md:flex items-center gap-8 text-sm font-body font-medium">
+      <ul class="hidden md:flex items-center gap-6 lg:gap-8 text-sm font-body font-medium">
         {% if request.path.startswith('/admin') %}
         <li><a href="{{ url_for('admin.dashboard') }}" class="nav-link">Admin Home</a></li>
         {% if session.get('admin_logged_in') %}
@@ -117,6 +117,7 @@
         <li><a href="/about" class="nav-link">{{ 'आमच्याबद्दल' if lang == 'mr' else 'About' }}</a></li>
         <li><a href="/gallery" class="nav-link">{{ 'दालन' if lang == 'mr' else 'Gallery' }}</a></li>
         <li><a href="/pricing" class="nav-link">{{ 'दरपत्रक' if lang == 'mr' else 'Pricing' }}</a></li>
+        <li><a href="/pricing#packages" class="nav-link">{{ 'पॅकेजेस' if lang == 'mr' else 'Packages' }}</a></li>
         <li><a href="/terms" class="nav-link">{{ 'नियम व अटी' if lang == 'mr' else 'Policy' }}</a></li>
         <li>
           <div class="inline-flex items-center rounded-full border border-gold-400/50 bg-burgundy-950/60 p-0.5 text-[11px] font-semibold" role="group" aria-label="Language switcher">
@@ -161,6 +162,7 @@
         <li><a href="/about" class="block py-2 nav-link">{{ 'आमच्याबद्दल' if lang == 'mr' else 'About' }}</a></li>
         <li><a href="/gallery" class="block py-2 nav-link">{{ 'दालन' if lang == 'mr' else 'Gallery' }}</a></li>
         <li><a href="/pricing" class="block py-2 nav-link">{{ 'दरपत्रक' if lang == 'mr' else 'Pricing' }}</a></li>
+        <li><a href="/pricing#packages" class="block py-2 nav-link">{{ 'सोहळा पॅकेजेस' if lang == 'mr' else 'Packages' }}</a></li>
         <li><a href="/terms" class="block py-2 nav-link">{{ 'आरक्षणाचे नियम व अटी' if lang == 'mr' else 'Booking Terms & Policy' }}</a></li>
         <li>
           <a href="/booking" class="block text-center gold-pill-btn font-semibold uppercase tracking-wider text-xs px-6 py-3 rounded-full mt-2">
@@ -209,6 +211,7 @@
           <li><a href="/about" class="hover:text-gold-300 transition-colors">About Us</a></li>
           <li><a href="/gallery" class="hover:text-gold-300 transition-colors">Gallery</a></li>
           <li><a href="/pricing" class="hover:text-gold-300 transition-colors">Pricing</a></li>
+          <li><a href="/pricing#packages" class="hover:text-gold-300 transition-colors">Celebration Packages</a></li>
           <li><a href="/booking" class="hover:text-gold-300 transition-colors">Book Now</a></li>
           <li><a href="/terms" class="hover:text-gold-300 transition-colors">Booking Terms &amp; Policy</a></li>
           <li><a href="/privacy" class="hover:text-gold-300 transition-colors">Privacy Policy</a></li>

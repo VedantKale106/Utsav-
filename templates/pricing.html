@@ -1,22 +1,261 @@
 {% extends "base.html" %}
 
 {% block meta %}
-<title>Pricing — Utsav Banquet Hall, Baramati</title>
-<meta name="description" content="Slots &amp; rent at {{ site.business_name }}: {% for item in site.slots if item.active %}{{ item.label }} (Rs. {{ '{:,}'.format(item.price) }}){% if not loop.last %}, {% endif %}{% endfor %}. Refundable security deposit Rs. {{ '{:,}'.format(site.security_deposit) }}." />
+<title>{{ 'दरपत्रक व सोहळा पॅकेजेस' if lang == 'mr' else 'Pricing & Celebration Packages' }} — Utsav Banquet Hall, Baramati</title>
+<meta name="description" content="Slots, rent &amp; Silver, Golden, Platinum celebration packages at {{ site.business_name }}. Packages require booking at least {{ site.package_advance_days or 8 }} days in advance." />
 {% endblock %}
 
 {% block content %}
 
 <!-- Page Header -->
 <div class="pt-32 pb-16 bg-burgundy-900 border-b border-gold-400/20 text-center">
-  <p class="text-xs text-gold-300 uppercase tracking-[0.3em] font-semibold mb-3">No Hidden Charges</p>
-  <h1 class="font-display text-5xl md:text-6xl text-ivory font-bold">Our Pricing</h1>
+  <p class="text-xs text-gold-300 uppercase tracking-[0.3em] font-semibold mb-3">
+    {{ 'कोणतेही छुपी शुल्क नाही' if lang == 'mr' else 'No Hidden Charges' }}
+  </p>
+  <h1 class="font-display text-5xl md:text-6xl text-ivory font-bold">
+    {{ 'दरपत्रक व पॅकेजेस' if lang == 'mr' else 'Pricing & Packages' }}
+  </h1>
   <div class="w-16 h-0.5 bg-gold-400 mx-auto mt-6"></div>
+  <div class="flex flex-wrap justify-center gap-3 mt-8 px-6">
+    <a href="#packages" class="gold-pill-btn text-xs font-bold uppercase tracking-wider px-6 py-2.5 rounded-full">
+      {{ 'सोहळा पॅकेजेस पहा' if lang == 'mr' else 'Celebration Packages' }}
+    </a>
+    <a href="#slot-pricing" class="border border-gold-400/60 text-gold-200 hover:bg-gold-400/10 text-xs font-semibold uppercase tracking-wider px-6 py-2.5 rounded-full transition-colors">
+      {{ 'फक्त हॉल भाडे' if lang == 'mr' else 'Hall Slot Rent Only' }}
+    </a>
+  </div>
 </div>
 
-<!-- Pricing Cards -->
-<section class="py-24 max-w-6xl mx-auto px-6">
+<!-- Celebration Packages Section -->
+<section id="packages" class="py-24 bg-gradient-to-b from-ivory to-white border-b border-gold-200/70 scroll-mt-20">
+  <div class="max-w-6xl mx-auto px-6">
+    <div class="text-center mb-10 reveal">
+      <p class="text-xs text-burgundy-700 uppercase tracking-[0.3em] font-semibold mb-3">
+        {{ 'उत्सव बँक्वेट · सातव चौक · तांदुळवाडी रोड · बारामती' if lang == 'mr' else 'All-Inclusive Pure Veg Buffet Packages' }}
+      </p>
+      <h2 class="font-display text-4xl md:text-5xl font-bold text-burgundy-950">
+        {{ 'सोहळा पॅकेजेस' if lang == 'mr' else 'Celebration Packages' }}
+      </h2>
+      <p class="text-gray-600 text-sm mt-3 max-w-2xl mx-auto">
+        {{ 'प्रत्येक सोहळा होतो खराखुरा उत्सव. हॉल, उपलब्ध डेकोरेशन आणि शुद्ध शाकाहारी बुफे एकाच पॅकेजमध्ये.' if lang == 'mr' else 'Where every celebration becomes an Utsav. Hall slot, available decoration, and pure vegetarian buffet together in one package.' }}
+      </p>
+    </div>
+
+    <!-- 8-Day Advance Notice Banner -->
+    <div class="max-w-3xl mx-auto mb-12 reveal">
+      <div class="bg-burgundy-900 border border-gold-400/60 text-ivory rounded-2xl px-6 py-4 flex flex-col sm:flex-row items-center justify-center gap-3 text-center sm:text-left shadow-md">
+        <div class="w-10 h-10 rounded-full bg-gold-400/20 border border-gold-400/50 flex items-center justify-center flex-shrink-0 text-gold-300">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+        </div>
+        <div>
+          <p class="text-xs uppercase tracking-[0.2em] text-gold-300 font-bold">
+            {{ 'महत्वाची सूचना · किमान ' ~ (site.package_advance_days or 8) ~ ' दिवस आधी बुकिंग' if lang == 'mr' else 'Advance Notice Required · ' ~ (site.package_advance_days or 8) ~ ' Days Earlier' }}
+          </p>
+          <p class="text-sm text-gold-100/90 mt-0.5">
+            {% if lang == 'mr' %}
+              कोणतेही पॅकेज घेण्यासाठी कार्यक्रमापूर्वी किमान <strong>{{ site.package_advance_days or 8 }} दिवस आधी</strong> बुकिंग करणे किंवा आम्हाला कळवणे आवश्यक आहे.
+            {% else %}
+              If you would like to take any Celebration Package, please <strong>book or inform us at least {{ site.package_advance_days or 8 }} days earlier</strong> before your event date.
+            {% endif %}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Included in Every Package -->
+    {% if site.package_inclusions %}
+    <div class="bg-white border border-gold-200 rounded-2xl p-6 md:p-8 mb-14 shadow-sm reveal">
+      <h3 class="text-center text-xs uppercase tracking-[0.25em] text-burgundy-800 font-bold mb-6">
+        {{ 'प्रत्येक पॅकेजमध्ये समाविष्ट' if lang == 'mr' else 'Included in Every Package' }}
+      </h3>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-3.5">
+        {% for inc in site.package_inclusions %}
+        <div class="flex items-start gap-2.5 text-sm text-charcoal">
+          <svg class="w-4 h-4 text-gold-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+          </svg>
+          <span>{{ inc.mr if lang == 'mr' else inc.en }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- 3 Package Cards -->
+    <div class="grid md:grid-cols-3 gap-8 reveal">
+      {% for pkg in site.packages if pkg.active %}
+      {% set is_gold = pkg.theme == 'gold' or pkg.featured %}
+      {% set is_platinum = pkg.theme == 'platinum' %}
+      <div class="relative flex flex-col rounded-2xl overflow-hidden transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl
+        {% if is_gold %}bg-ivory border-2 border-gold-500 shadow-xl ring-1 ring-gold-300/60{% elif is_platinum %}bg-white border border-burgundy-900/30 shadow-md{% else %}bg-white border border-gray-300 shadow-sm{% endif %}">
+
+        <!-- Package Header Band -->
+        <div class="px-6 py-5 text-center relative
+          {% if is_gold %}bg-gradient-to-r from-gold-600 via-gold-400 to-gold-600 text-burgundy-950
+          {% elif is_platinum %}bg-gradient-to-r from-burgundy-950 via-burgundy-900 to-burgundy-950 text-gold-200
+          {% else %}bg-gradient-to-r from-slate-600 via-slate-500 to-slate-600 text-white{% endif %}">
+          {% if pkg.badge or pkg.badge_mr %}
+          <span class="absolute top-2.5 right-2.5 bg-burgundy-900 text-gold-200 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow">
+            {{ pkg.badge_mr if lang == 'mr' else pkg.badge }}
+          </span>
+          {% endif %}
+          <h3 class="font-display text-2xl font-bold">{{ pkg.label_mr if lang == 'mr' else pkg.label }}</h3>
+          <p class="text-xs mt-1 {% if is_gold %}text-burgundy-900/90 font-medium{% elif is_platinum %}text-gold-100/80{% else %}text-slate-100/90{% endif %}">
+            {{ pkg.tagline_mr if lang == 'mr' else pkg.tagline }}
+          </p>
+        </div>
+
+        <!-- Price & Menu -->
+        <div class="p-7 flex-1 flex flex-col">
+          <div class="text-center pb-5 mb-5 border-b {% if is_gold %}border-gold-300{% else %}border-gray-100{% endif %}">
+            <p class="font-display text-5xl font-bold text-burgundy-950">₹{{ "{:,}".format(pkg.price_per_person) }}</p>
+            <p class="text-xs text-gray-500 mt-1.5">{{ 'प्रति व्यक्ती' if lang == 'mr' else 'per person' }}</p>
+            <p class="text-sm font-semibold {% if is_gold %}text-burgundy-800{% else %}text-charcoal{% endif %} mt-1">
+              {% if lang == 'mr' %}
+                100 पाहुणे : ₹{{ "{:,}".format(pkg.price_per_person * 100) }}
+              {% else %}
+                100 Guests : ₹{{ "{:,}".format(pkg.price_per_person * 100) }}
+              {% endif %}
+            </p>
+          </div>
+
+          <p class="text-xs uppercase tracking-[0.18em] font-bold {% if is_gold %}text-gold-700{% else %}text-burgundy-700{% endif %} mb-3">
+            {{ 'बुफे मेन्यू' if lang == 'mr' else 'Buffet Menu' }}
+          </p>
+          <ul class="space-y-2.5 flex-1">
+            {% for dish in pkg.menu %}
+            <li class="flex items-start gap-2.5 text-sm text-gray-700 pb-2 border-b border-dashed border-gray-100 last:border-0">
+              <span class="w-1.5 h-1.5 rounded-full {% if is_gold %}bg-gold-500{% elif is_platinum %}bg-burgundy-700{% else %}bg-slate-400{% endif %} flex-shrink-0 mt-2"></span>
+              <span>{{ dish.mr if lang == 'mr' else dish.en }}</span>
+            </li>
+            {% endfor %}
+          </ul>
+
+          <div class="mt-6 pt-4 border-t {% if is_gold %}border-gold-200{% else %}border-gray-100{% endif %}">
+            <p class="text-[11px] text-gray-500 text-center mb-3">
+              {% if lang == 'mr' %}
+                100 पेक्षा कमी पाहुणे: ₹{{ "{:,}".format(pkg.food_per_plate) }}/प्लेट + हॉल व डेकोरेशन
+              {% else %}
+                Under 100 guests: ₹{{ "{:,}".format(pkg.food_per_plate) }}/plate + hall &amp; decoration
+              {% endif %}
+            </p>
+            <a
+              href="/booking?package={{ pkg.key }}"
+              class="block text-center text-xs font-bold tracking-wider uppercase py-3.5 rounded-full transition-all duration-300
+                {% if is_gold %}gold-pill-btn{% elif is_platinum %}bg-burgundy-900 hover:bg-burgundy-800 text-gold-200{% else %}border-2 border-gold-400 text-burgundy-800 hover:bg-burgundy-900 hover:text-gold-200 hover:border-burgundy-900{% endif %}"
+            >
+              {{ 'हे पॅकेज बुक करा' if lang == 'mr' else 'Book This Package' }}
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Fewer Than 100 Guests Card + Interactive Estimator -->
+    {% set below_100 = site.package_below_100 or {'hall_rent': 15000, 'decoration': 10000} %}
+    <div class="mt-14 bg-[#f5ecda] border border-gold-300 rounded-3xl p-7 md:p-10 shadow-sm reveal">
+      <h3 class="font-display text-2xl md:text-3xl font-bold text-burgundy-900 text-center mb-7">
+        {{ '100 पेक्षा कमी पाहुणे' if lang == 'mr' else 'Fewer Than 100 Guests' }}
+      </h3>
+
+      <div class="grid md:grid-cols-3 gap-4 items-center text-center mb-7">
+        <div class="bg-white/70 border border-gold-200 rounded-2xl p-5">
+          <p class="text-xs font-semibold text-burgundy-700 mb-1">{{ 'हॉल भाडे' if lang == 'mr' else 'Hall Rent' }}</p>
+          <p class="font-display text-3xl font-bold text-burgundy-950">₹{{ "{:,}".format(below_100.hall_rent) }}</p>
+        </div>
+        <div class="bg-white/70 border border-gold-200 rounded-2xl p-5">
+          <p class="text-xs font-semibold text-burgundy-700 mb-1">{{ 'उपलब्ध डेकोरेशन' if lang == 'mr' else 'Available Decoration' }}</p>
+          <p class="font-display text-3xl font-bold text-burgundy-950">₹{{ "{:,}".format(below_100.decoration) }}</p>
+        </div>
+        <div class="bg-white/70 border border-gold-200 rounded-2xl p-5">
+          <p class="text-xs font-semibold text-burgundy-700 mb-1">{{ 'जेवण, प्रति प्लेट' if lang == 'mr' else 'Food, Per Plate' }}</p>
+          <p class="font-display text-3xl font-bold text-burgundy-950">+</p>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-3 gap-4 mb-6">
+        {% for pkg in site.packages if pkg.active %}
+        <div class="bg-white/90 border border-gold-200 rounded-2xl p-4 text-center">
+          <p class="text-xs font-semibold text-gray-600 mb-1">
+            {{ (pkg.label_mr ~ ' मेन्यू') if lang == 'mr' else (pkg.label ~ ' Menu') }}
+          </p>
+          <p class="font-display text-2xl font-bold text-burgundy-900">₹{{ "{:,}".format(pkg.food_per_plate) }}</p>
+          <p class="text-[11px] text-gray-500">{{ 'प्रति प्लेट' if lang == 'mr' else 'per plate' }}</p>
+        </div>
+        {% endfor %}
+      </div>
+
+      <p class="text-center text-sm text-burgundy-950/90 mb-8">
+        {% if lang == 'mr' %}
+          उदा. 70 पाहुणे, गोल्डन मेन्यू = ₹15,000 + ₹10,000 + (70 × ₹270) = <strong>₹43,900</strong>
+        {% else %}
+          Example: 70 guests, Golden Menu = ₹15,000 + ₹10,000 + (70 × ₹270) = <strong>₹43,900</strong>
+        {% endif %}
+      </p>
+
+      <!-- Quick Package Cost Calculator -->
+      <div class="bg-white border border-gold-200 rounded-2xl p-6 max-w-2xl mx-auto">
+        <p class="text-xs font-bold uppercase tracking-[0.2em] text-burgundy-800 text-center mb-4">
+          {{ 'पॅकेज खर्च अंदाजक' if lang == 'mr' else 'Quick Package Estimator' }}
+        </p>
+        <div class="grid sm:grid-cols-2 gap-4 items-end">
+          <div>
+            <label for="calc-package" class="block text-xs font-semibold text-gray-600 mb-1.5">
+              {{ 'पॅकेज निवडा' if lang == 'mr' else 'Choose Package' }}
+            </label>
+            <select id="calc-package" class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm text-charcoal bg-white focus:outline-none focus:border-gold-400">
+              {% for pkg in site.packages if pkg.active %}
+              <option value="{{ pkg.key }}" {% if pkg.featured %}selected{% endif %}>
+                {{ pkg.label_mr if lang == 'mr' else pkg.label }} — ₹{{ pkg.price_per_person }}/{{ 'व्यक्ती' if lang == 'mr' else 'person' }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label for="calc-guests" class="block text-xs font-semibold text-gray-600 mb-1.5">
+              {{ 'पाहुण्यांची संख्या (कमाल 150)' if lang == 'mr' else 'Number of Guests (Max 150)' }}
+            </label>
+            <input type="number" id="calc-guests" min="1" max="150" value="100" class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm text-charcoal focus:outline-none focus:border-gold-400" />
+          </div>
+        </div>
+        <div id="calc-output" class="mt-4 pt-4 border-t border-gold-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <p id="calc-breakdown" class="text-xs text-gray-600"></p>
+          <p id="calc-total" class="font-display text-2xl font-bold text-burgundy-900"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Package Terms & Conditions -->
+    {% if site.package_terms %}
+    <div class="mt-12 bg-white border border-gold-200 rounded-2xl p-6 md:p-8 reveal">
+      <h3 class="text-sm font-bold uppercase tracking-[0.2em] text-burgundy-800 mb-4">
+        {{ 'अटी व नियम (पॅकेजेस)' if lang == 'mr' else 'Package Terms & Conditions' }}
+      </h3>
+      <ul class="space-y-2.5 text-sm text-gray-600">
+        {% for term in site.package_terms %}
+        <li class="flex items-start gap-2.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-burgundy-700 flex-shrink-0 mt-2"></span>
+          <span>{{ term.mr if lang == 'mr' else term.en }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Slot-Only Pricing Cards -->
+<section id="slot-pricing" class="py-24 max-w-6xl mx-auto px-6 scroll-mt-20">
   <div class="text-center mb-14 reveal">
+    <p class="text-xs text-burgundy-700 uppercase tracking-[0.3em] font-semibold mb-3">
+      {{ 'केवळ हॉल आरक्षण' if lang == 'mr' else 'Hall Slot Rent Only' }}
+    </p>
+    <h2 class="font-display text-4xl font-bold text-burgundy-950 mb-4">
+      {{ 'वेळ स्लॉट आणि भाडे' if lang == 'mr' else 'Slots & Rent' }}
+    </h2>
     <p class="text-gray-500 text-sm max-w-2xl mx-auto">
       Effective from <strong>Dec 15, 2026</strong>. 100% of rent plus a <strong>Rs. 10,000 refundable security deposit</strong> is payable at booking. Extra hours are charged at <strong>Rs. 2,000/hr</strong> (never beyond 10:00 PM).
     </p>
@@ -86,7 +325,7 @@
     <div class="space-y-4">
       {% for q, a in [
         ("What are the payment and security deposit terms?", "100% of the rent plus a Rs. 10,000 refundable security deposit must be paid online only (UPI or NEFT/RTGS/IMPS bank transfer — cash and cheques are not accepted), along with signing the Booking Terms & Policy and submitting photo ID. The deposit is refunded by bank transfer within 7 working days after the event, subject to any deductions."),
-        ("What is included and not included in the rent?", "Included: Chairs, garden lawn (up to 75 guests), AC dining area (75 per sitting), full AC (hall & dining), generator back-up (diesel charges extra if used), kitchen with refrigerator for your caterer, sound system with speakers, separate washrooms for ladies and gents, and a common changing room. Not included: Food/catering, beverages, and decoration."),
+        ("What is included and not included in the rent?", "Slot-only rent includes: Chairs, garden lawn (up to 75 guests), AC dining area (75 per sitting), full AC (hall & dining), generator back-up (diesel charges extra if used), kitchen with refrigerator for your caterer, sound system with speakers, separate washrooms for ladies and gents, and a common changing room. Food/catering, beverages, and decoration are separate for slot-only bookings — or choose our Silver, Golden, or Platinum Celebration Packages (requires at least 8 days' advance notice)."),
         ("What is the cancellation and date change policy?", "Written cancellation refunds: 15 days to 1 month = 50% of rent; 5 to 14 days = 25% of rent; less than 5 days = no refund (more than 1 month as per signed form). Security deposit is refunded in full. One free date change is allowed with at least 15 days' notice."),
         ("Are non-veg food, alcohol, or late-night music allowed?", "No. Only pure vegetarian food is allowed (no non-veg or eggs). Alcohol, smoking, tobacco, weapons, and single-use plastic/thermocol are strictly prohibited. All music/DJ must stop at 10:00 PM sharp."),
         ("What about decoration and extra hours?", "Decoration, set-up, and clearing must finish within the booked slot (no nails, screws, tape, glue, pins, or paint on walls/furniture). Extra hours are Rs. 2,000/hr only if the next slot is free, and never beyond 10:00 PM."),
@@ -107,4 +346,71 @@
   </div>
 </section>
 
+{% endblock %}
+
+{% block scripts %}
+<script id="pricing-packages-data" type="application/json">{{ {
+  "packages": site.packages,
+  "below_100": site.package_below_100,
+  "lang": lang
+} | tojson }}</script>
+<script>
+(function () {
+  var dataEl = document.getElementById("pricing-packages-data");
+  if (!dataEl) return;
+  var cfg = JSON.parse(dataEl.textContent || "{}");
+  var pkgs = (cfg.packages || []).filter(function (p) { return p.active; });
+  var below = cfg.below_100 || { hall_rent: 15000, decoration: 10000 };
+  var isMr = cfg.lang === "mr";
+
+  var selectEl = document.getElementById("calc-package");
+  var guestsEl = document.getElementById("calc-guests");
+  var breakdownEl = document.getElementById("calc-breakdown");
+  var totalEl = document.getElementById("calc-total");
+  if (!selectEl || !guestsEl || !breakdownEl || !totalEl) return;
+
+  function fmt(n) {
+    return "₹" + Number(n).toLocaleString("en-IN");
+  }
+
+  function update() {
+    var key = selectEl.value;
+    var pkg = pkgs.find(function (p) { return p.key === key; }) || pkgs[0];
+    if (!pkg) return;
+
+    var guests = parseInt(guestsEl.value, 10);
+    if (isNaN(guests) || guests < 1) {
+      breakdownEl.textContent = isMr ? "कृपया पाहुण्यांची संख्या टाका (1 ते 150)." : "Please enter between 1 and 150 guests.";
+      totalEl.textContent = "—";
+      return;
+    }
+    if (guests > 150) {
+      guests = 150;
+      guestsEl.value = 150;
+    }
+
+    var minGuests = Number(pkg.min_guests_for_package || 100);
+    var total, text;
+    if (guests >= minGuests) {
+      total = guests * Number(pkg.price_per_person);
+      text = isMr
+        ? guests + " पाहुणे × " + fmt(pkg.price_per_person) + " (हॉल भाडे व उपलब्ध डेकोरेशन समाविष्ट)"
+        : guests + " guests × " + fmt(pkg.price_per_person) + " (hall rent & available decoration included)";
+    } else {
+      var food = guests * Number(pkg.food_per_plate);
+      total = Number(below.hall_rent) + Number(below.decoration) + food;
+      text = isMr
+        ? fmt(below.hall_rent) + " हॉल + " + fmt(below.decoration) + " डेकोरेशन + (" + guests + " × " + fmt(pkg.food_per_plate) + ")"
+        : fmt(below.hall_rent) + " hall + " + fmt(below.decoration) + " decoration + (" + guests + " × " + fmt(pkg.food_per_plate) + ")";
+    }
+
+    breakdownEl.textContent = text;
+    totalEl.textContent = fmt(total);
+  }
+
+  selectEl.addEventListener("change", update);
+  guestsEl.addEventListener("input", update);
+  update();
+})();
+</script>
 {% endblock %}

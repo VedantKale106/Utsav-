@@ -159,7 +159,20 @@
               <span class="text-slate-700 font-semibold text-xs">{{ req.slot_time or req_slot.get('time') }}</span>
             </div>
             {% endif %}
-            {% if req.price is defined and req.price %}
+            {% if req.package_label or req.package %}
+            <div class="flex justify-between items-center text-sm">
+              <span class="text-slate-400 font-medium">Package</span>
+              <span class="px-2.5 py-0.5 bg-amber-100 text-amber-900 font-bold text-xs rounded-lg">
+                {{ req.package_label or req.package|title }}{% if req.guest_count %} ({{ req.guest_count }} guests){% endif %}
+              </span>
+            </div>
+            {% if req.package_estimate %}
+            <div class="flex justify-between items-center text-sm">
+              <span class="text-slate-400 font-medium">Pkg Estimate</span>
+              <span class="text-slate-900 font-bold text-xs">Rs. {{ "{:,}".format(req.package_estimate) }}</span>
+            </div>
+            {% endif %}
+            {% elif req.price is defined and req.price %}
             <div class="flex justify-between items-center text-sm">
               <span class="text-slate-400 font-medium">Rent</span>
               <span class="text-slate-900 font-bold text-xs">Rs. {{ "{:,}".format(req.price) }}</span>
@@ -313,6 +326,11 @@
                           <p class="text-slate-400 text-[10px] uppercase font-bold tracking-tighter">
                             {{ booking.slot_label or b_slot.get('label') or booking.slot.replace('_', ' ') }}{% if booking.slot_time or b_slot.get('time') %} &bull; {{ booking.slot_time or b_slot.get('time') }}{% endif %}
                           </p>
+                          {% if booking.package_label or booking.package %}
+                          <p class="text-amber-800 bg-amber-100 inline-block px-2 py-0.5 rounded text-[10px] font-bold mt-1">
+                            {{ booking.package_label or booking.package|title }}{% if booking.guest_count %} &bull; {{ booking.guest_count }} guests{% endif %}{% if booking.package_estimate %} &bull; Rs. {{ "{:,}".format(booking.package_estimate) }}{% endif %}
+                          </p>
+                          {% endif %}
                       </div>
                   </div>
                 </td>
@@ -444,7 +462,9 @@
           ? "bg-amber-100 text-amber-800"
           : (ev.status === "completed" ? "bg-slate-100 text-slate-700" : "bg-emerald-100 text-emerald-800");
         const slotText = ev.slot_label || SLOT_LABELS[ev.slot] || ev.slot.replace("_", " ");
-        const priceText = ev.price ? " &bull; Rs. " + Number(ev.price).toLocaleString("en-IN") : "";
+        const priceText = ev.package_label
+          ? " &bull; " + escapeHtml(ev.package_label) + (ev.guest_count ? " (" + ev.guest_count + " guests)" : "") + (ev.package_estimate ? " &bull; Rs. " + Number(ev.package_estimate).toLocaleString("en-IN") : "")
+          : (ev.price ? " &bull; Rs. " + Number(ev.price).toLocaleString("en-IN") : "");
         const callBtn = ev.call_url
           ? '<a href="' + escapeHtml(ev.call_url) + '" class="bg-blue-50 text-blue-700 hover:bg-blue-100 px-3 py-1.5 rounded-lg text-xs font-bold">Call</a>'
           : "";

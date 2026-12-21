@@ -15,12 +15,116 @@
   const slotCards    = document.querySelectorAll(".slot-card");
   const dateInput    = document.getElementById("date");
   const slotInputs   = document.querySelectorAll('input[name="slot"]');
+  const packageSelect = document.getElementById("package");
+  const packageDetails = document.getElementById("package-details");
+  const guestCountInput = document.getElementById("guest_count");
+  const pkgBreakdownEl = document.getElementById("package-estimate-breakdown");
+  const pkgTotalEl = document.getElementById("package-estimate-total");
 
-  // ---- Set minimum date to bookings start date (15 Dec 2026) or today ----
-  const today = new Date().toISOString().split("T")[0];
-  const bookingsStart = "2026-12-15";
-  const minDate = today > bookingsStart ? today : bookingsStart;
-  if (dateInput) dateInput.setAttribute("min", minDate);
+  // ---- Load package config ----
+  const pkgConfigEl = document.getElementById("booking-packages-data");
+  const pkgConfig = pkgConfigEl ? JSON.parse(pkgConfigEl.textContent || "{}") : {};
+  const packagesList = (pkgConfig.packages || []).filter(function (p) { return p.active; });
+  const below100 = pkgConfig.below_100 || { hall_rent: 15000, decoration: 10000 };
+  const packageAdvanceDays = Number(pkgConfig.advance_days || 8);
+  const bookingsStart = pkgConfig.bookings_start || "2026-12-15";
+  const isMr = pkgConfig.lang === "mr";
+
+  function toLocalISODate(d) {
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, "0");
+    var day = String(d.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + day;
+  }
+
+  function addDaysISO(days) {
+    var d = new Date();
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() + days);
+    return toLocalISODate(d);
+  }
+
+  // ---- Set minimum date (bookings start date, today, or today + 8 days when package selected) ----
+  const today = toLocalISODate(new Date());
+  const baseMinDate = today > bookingsStart ? today : bookingsStart;
+
+  function getSelectedPackageKey() {
+    return packageSelect ? packageSelect.value.trim() : "";
+  }
+
+  function getSelectedPackage() {
+    var key = getSelectedPackageKey();
+    if (!key) return null;
+    return packagesList.find(function (p) { return p.key === key; }) || null;
+  }
+
+  function getPackageMinDate() {
+    var advDate = addDaysISO(packageAdvanceDays);
+    return advDate > baseMinDate ? advDate : baseMinDate;
+  }
+
+  function getActiveMinDate() {
+    return getSelectedPackageKey() ? getPackageMinDate() : baseMinDate;
+  }
+
+  function formatRupees(n) {
+    return "₹" + Number(n).toLocaleString("en-IN");
+  }
+
+  function updatePackageUI() {
+    var pkg = getSelectedPackage();
+    if (dateInput) dateInput.setAttribute("min", getActiveMinDate());
+
+    if (!packageDetails) return;
+    if (!pkg) {
+      packageDetails.classList.add("hidden");
+      clearError("guest_count");
+      clearError("package");
+      return;
+    }
+
+    packageDetails.classList.remove("hidden");
+    var guests = guestCountInput ? parseInt(guestCountInput.value, 10) : 100;
+    if (isNaN(guests) || guests < 1) {
+      if (pkgBreakdownEl) pkgBreakdownEl.textContent = isMr ? "कृपया 1 ते 150 पाहुणे निवडा." : "Enter 1 to 150 guests.";
+      if (pkgTotalEl) pkgTotalEl.textContent = "—";
+      return;
+    }
+    if (guests > 150) {
+      guests = 150;
+      if (guestCountInput) guestCountInput.value = 150;
+    }
+
+    var minGuests = Number(pkg.min_guests_for_package || 100);
+    var total, text;
+    if (guests >= minGuests) {
+      total = guests * Number(pkg.price_per_person);
+      text = isMr
+        ? guests + " पाहुणे × " + formatRupees(pkg.price_per_person) + " (हॉल व उपलब्ध डेकोरेशन समाविष्ट)"
+        : guests + " guests × " + formatRupees(pkg.price_per_person) + " (hall & available decoration included)";
+    } else {
+      var food = guests * Number(pkg.food_per_plate);
+      total = Number(below100.hall_rent) + Number(below100.decoration) + food;
+      text = isMr
+        ? formatRupees(below100.hall_rent) + " हॉल + " + formatRupees(below100.decoration) + " डेकोरेशन + (" + guests + " × " + formatRupees(pkg.food_per_plate) + ")"
+        : formatRupees(below100.hall_rent) + " hall + " + formatRupees(below100.decoration) + " decoration + (" + guests + " × " + formatRupees(pkg.food_per_plate) + ")";
+    }
+    if (pkgBreakdownEl) pkgBreakdownEl.textContent = text;
+    if (pkgTotalEl) pkgTotalEl.textContent = formatRupees(total);
+  }
+
+  if (dateInput) dateInput.setAttribute("min", getActiveMinDate());
+  if (packageSelect) {
+    packageSelect.addEventListener("change", function () {
+      updatePackageUI();
+      clearError("date");
+      triggerAvailabilityCheck();
+    });
+  }
+  if (guestCountInput) {
+    guestCountInput.addEventListener("input", updatePackageUI);
+  }
+  updatePackageUI();
 
   // ---- Highlight selected slot card ----
   slotCards.forEach(function (card) {
@@ -67,7 +171,7 @@
       const res = await fetch("/check-availability", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ date: date, slot: slot }),
+        body: JSON.stringify({ date: date, slot: slot, package: getSelectedPackageKey() }),
       });
       const data = await res.json();
 
@@ -139,7 +243,7 @@
     if (el) { el.textContent = ""; el.classList.add("hidden"); }
   }
   function clearAllErrors() {
-    ["name", "phone", "event_type", "date", "slot", "consent"].forEach(clearError);
+    ["name", "phone", "event_type", "date", "slot", "package", "guest_count", "consent"].forEach(clearError);
   }
 
   function validateForm() {
@@ -151,6 +255,7 @@
     var eventType = document.getElementById("event_type").value.trim();
     var date = dateInput ? dateInput.value.trim() : "";
     var slot = getSelectedSlot();
+    var pkgKey = getSelectedPackageKey();
     var consent = document.getElementById("consent").checked;
 
     if (!name) { showError("name", "Please enter your full name."); valid = false; }
@@ -158,9 +263,26 @@
       showError("phone", "Please enter a valid 10-digit mobile number."); valid = false;
     }
     if (!eventType) { showError("event_type", "Please select your event type."); valid = false; }
-    if (!date) { showError("date", "Please select an event date."); valid = false; }
-    else if (date < today) { showError("date", "Please select a future date."); valid = false; }
+    if (!date) {
+      showError("date", "Please select an event date."); valid = false;
+    } else if (date < baseMinDate) {
+      showError("date", "Bookings start from " + formatDate(baseMinDate) + "."); valid = false;
+    } else if (pkgKey && date < getPackageMinDate()) {
+      showError(
+        "date",
+        "Packages require booking or informing at least " + packageAdvanceDays +
+        " days earlier. Earliest eligible date: " + formatDate(getPackageMinDate()) + "."
+      );
+      valid = false;
+    }
     if (!slot) { showError("slot", "Please select a time slot."); valid = false; }
+    if (pkgKey) {
+      var guests = guestCountInput ? parseInt(guestCountInput.value, 10) : 0;
+      if (isNaN(guests) || guests < 1 || guests > 150) {
+        showError("guest_count", "Please enter guest count between 1 and 150.");
+        valid = false;
+      }
+    }
     if (!consent) { showError("consent", "Please accept the privacy policy."); valid = false; }
 
     return valid;
@@ -189,6 +311,8 @@
       var eventType = document.getElementById("event_type").value.trim();
       var date      = dateInput.value.trim();
       var slot      = getSelectedSlot();
+      var pkgKey    = getSelectedPackageKey();
+      var guestCount = pkgKey && guestCountInput ? parseInt(guestCountInput.value, 10) : null;
 
       // 1. Create booking request
       var orderData;
@@ -202,6 +326,8 @@
             event_type: eventType,
             date: date,
             slot: slot,
+            package: pkgKey,
+            guest_count: guestCount,
             consent: document.getElementById("consent").checked,
           }),
         });

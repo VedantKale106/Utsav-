@@ -76,13 +76,23 @@ def customer_whatsapp_url(booking_request, status_message="declined", reason="")
     else:
         outcome = "has been cancelled"
         next_step = "Please contact us if you have questions about this cancellation."
-    message = "\n".join([
+    message_lines = [
         f"Hello {booking_request.get('name', '')},",
         f"This is {site.get('business_name', 'Utsav Banquet Hall')} ({admin_phone}).",
         f"Your booking for {booking_request.get('date', '')} ({slot_display}) {outcome}.",
-        f"Reason: {reason}" if reason else "",
-        next_step,
-    ])
+    ]
+    if booking_request.get("package_label") or booking_request.get("package"):
+        pkg_name = booking_request.get("package_label") or booking_request.get("package", "").title()
+        guests = booking_request.get("guest_count")
+        est = booking_request.get("package_estimate")
+        pkg_line = f"Package: {pkg_name}" + (f" ({guests} guests)" if guests else "")
+        if est:
+            pkg_line += f" - Est. Rs. {int(est):,}"
+        message_lines.append(pkg_line)
+    if reason:
+        message_lines.append(f"Reason: {reason}")
+    message_lines.append(next_step)
+    message = "\n".join(message_lines)
     return f"https://wa.me/{customer_phone}?{urlencode({'text': message})}"
 
 
@@ -200,6 +210,9 @@ def dashboard():
             "slot_label": f"{label} ({time_str})" if time_str else label,
             "slot_short": label,
             "price": doc.get("price") if doc.get("price") is not None else info.get("price"),
+            "package_label": doc.get("package_label") or (doc.get("package", "").title() if doc.get("package") else ""),
+            "guest_count": doc.get("guest_count"),
+            "package_estimate": doc.get("package_estimate"),
         }
 
     calendar_events = []
@@ -303,6 +316,18 @@ def accept_request(req_id):
             "created_at": req.get("created_at", utc_now().isoformat()),
             "request_id": str(request_id),
         }
+        for pkg_field in (
+            "package",
+            "package_label",
+            "guest_count",
+            "package_rate_type",
+            "package_unit_rate",
+            "package_hall_rent",
+            "package_decoration",
+            "package_estimate",
+        ):
+            if pkg_field in req:
+                booking_doc[pkg_field] = req.get(pkg_field)
         try:
             db["bookings"].insert_one(booking_doc)
         except Exception:
