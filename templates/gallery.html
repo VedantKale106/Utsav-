@@ -23,29 +23,6 @@
   </div>
 
   <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 reveal">
-    {% set images = [
-      ("gallery1.png", "Wedding Ceremony Setup", "Mandap with floral arrangements"),
-      ("gallery2.png", "Reception Hall", "Elegant table settings with fine crystal"),
-      ("gallery3.png", "Floral Stage Decor", "Cascading rose floral backdrop"),
-      ("gallery4.png", "Dining Setup", "Aerial view of banquet dining tables"),
-      ("gallery5.png", "Stage Lighting", "Dramatic uplighting with fabric draping"),
-      ("gallery6.png", "Hall Exterior", "Grand entrance at night"),
-    ] %}
-    {% for filename, title, caption in images %}
-    <div class="gallery-item group relative overflow-hidden rounded-2xl cursor-pointer shadow-md hover:shadow-xl transition-shadow duration-300">
-      <img
-        src="/static/images/{{ filename }}"
-        alt="{{ title }} — Utsav Banquet Hall, Baramati"
-        class="w-full h-72 object-cover transition-transform duration-700 group-hover:scale-110"
-        loading="lazy"
-      />
-      <!-- Overlay -->
-      <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-400 flex flex-col justify-end p-6">
-        <h3 class="font-display text-white text-lg font-semibold translate-y-4 group-hover:translate-y-0 transition-transform duration-400">{{ title }}</h3>
-        <p class="text-gold-300 text-xs mt-1 translate-y-4 group-hover:translate-y-0 transition-transform duration-500">{{ caption }}</p>
-      </div>
-    </div>
-    {% endfor %}
   </div>
 </section>
 

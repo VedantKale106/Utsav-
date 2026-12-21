@@ -133,9 +133,9 @@
                 {% for pkg in site.packages if pkg.active %}
                 <option value="{{ pkg.key }}" {% if preselected_package == pkg.key %}selected{% endif %}>
                   {% if lang == 'mr' %}
-                    {{ pkg.label_mr }} — ₹{{ pkg.price_per_person }}/व्यक्ती (100+ पाहुणे) · ₹{{ pkg.food_per_plate }}/प्लेट (<100)
+                    {{ pkg.label_mr }} — ₹{{ pkg.price_per_person }}/व्यक्ती (पहिले 100) · ₹{{ pkg.food_per_plate }}/प्लेट (अतिरिक्त / &lt;100)
                   {% else %}
-                    {{ pkg.label }} — ₹{{ pkg.price_per_person }}/person (100+ guests) · ₹{{ pkg.food_per_plate }}/plate (<100)
+                    {{ pkg.label }} — ₹{{ pkg.price_per_person }}/person (first 100) · ₹{{ pkg.food_per_plate }}/plate (extra / &lt;100)
                   {% endif %}
                 </option>
                 {% endfor %}
@@ -278,7 +278,7 @@
             <div>
               <p class="font-semibold text-burgundy-950">{{ pkg.label_mr if lang == 'mr' else pkg.label }}</p>
               <p class="text-[11px] text-gray-600">
-                {{ '100+ पाहुणे' if lang == 'mr' else '100+ guests' }} &bull; &lt;100: ₹{{ pkg.food_per_plate }}/{{ 'प्लेट' if lang == 'mr' else 'plate' }}
+                {{ 'पहिले 100' if lang == 'mr' else 'First 100' }} &bull; {{ 'अतिरिक्त/&lt;100' | safe if lang == 'mr' else 'extra/&lt;100' | safe }}: ₹{{ pkg.food_per_plate }}/{{ 'प्लेट' if lang == 'mr' else 'plate' }}
               </p>
             </div>
             <p class="text-burgundy-800 font-bold">₹{{ pkg.price_per_person }}<span class="text-[10px] font-normal text-gray-600">/{{ 'व्यक्ती' if lang == 'mr' else 'pp' }}</span></p>

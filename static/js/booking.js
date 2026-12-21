@@ -98,10 +98,19 @@
     var minGuests = Number(pkg.min_guests_for_package || 100);
     var total, text;
     if (guests >= minGuests) {
-      total = guests * Number(pkg.price_per_person);
-      text = isMr
-        ? guests + " पाहुणे × " + formatRupees(pkg.price_per_person) + " (हॉल व उपलब्ध डेकोरेशन समाविष्ट)"
-        : guests + " guests × " + formatRupees(pkg.price_per_person) + " (hall & available decoration included)";
+      var extraGuests = guests - minGuests;
+      var baseTotal = minGuests * Number(pkg.price_per_person);
+      var extraTotal = extraGuests * Number(pkg.food_per_plate);
+      total = baseTotal + extraTotal;
+      if (extraGuests > 0) {
+        text = isMr
+          ? "(" + minGuests + " × " + formatRupees(pkg.price_per_person) + ") + (" + extraGuests + " × " + formatRupees(pkg.food_per_plate) + " अतिरिक्त)"
+          : "(" + minGuests + " × " + formatRupees(pkg.price_per_person) + ") + (" + extraGuests + " × " + formatRupees(pkg.food_per_plate) + " extra guests)";
+      } else {
+        text = isMr
+          ? guests + " पाहुणे × " + formatRupees(pkg.price_per_person) + " (हॉल व उपलब्ध डेकोरेशन समाविष्ट)"
+          : guests + " guests × " + formatRupees(pkg.price_per_person) + " (hall & available decoration included)";
+      }
     } else {
       var food = guests * Number(pkg.food_per_plate);
       total = Number(below100.hall_rent) + Number(below100.decoration) + food;

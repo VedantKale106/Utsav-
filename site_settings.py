@@ -265,14 +265,22 @@ def calculate_package_estimate(package, guest_count, settings=None):
     min_guests = int(package.get("min_guests_for_package", 100))
     if guests >= min_guests:
         unit_rate = int(package.get("price_per_person", 0))
+        food_rate = int(package.get("food_per_plate", 0))
+        extra_guests = guests - min_guests
+        base_total = min_guests * unit_rate
+        extra_total = extra_guests * food_rate
+        total = base_total + extra_total
         return {
             "rate_type": "package",
             "guest_count": guests,
             "unit_rate": unit_rate,
+            "base_guests": min_guests,
+            "extra_guests": extra_guests,
+            "extra_guest_rate": food_rate,
             "hall_rent": 0,
             "decoration": 0,
-            "food_total": guests * unit_rate,
-            "total": guests * unit_rate,
+            "food_total": total,
+            "total": total,
         }
 
     below_100 = settings.get("package_below_100", {})

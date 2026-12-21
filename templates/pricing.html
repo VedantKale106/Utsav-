@@ -136,9 +136,9 @@
           <div class="mt-6 pt-4 border-t {% if is_gold %}border-gold-200{% else %}border-gray-100{% endif %}">
             <p class="text-[11px] text-gray-500 text-center mb-3">
               {% if lang == 'mr' %}
-                100 पेक्षा कमी पाहुणे: ₹{{ "{:,}".format(pkg.food_per_plate) }}/प्लेट + हॉल व डेकोरेशन
+                अतिरिक्त (100+) किंवा 100 पेक्षा कमी पाहुणे: ₹{{ "{:,}".format(pkg.food_per_plate) }}/प्लेट
               {% else %}
-                Under 100 guests: ₹{{ "{:,}".format(pkg.food_per_plate) }}/plate + hall &amp; decoration
+                Extra (above 100) / under 100 guests: ₹{{ "{:,}".format(pkg.food_per_plate) }}/plate
               {% endif %}
             </p>
             <a
@@ -392,10 +392,19 @@
     var minGuests = Number(pkg.min_guests_for_package || 100);
     var total, text;
     if (guests >= minGuests) {
-      total = guests * Number(pkg.price_per_person);
-      text = isMr
-        ? guests + " पाहुणे × " + fmt(pkg.price_per_person) + " (हॉल भाडे व उपलब्ध डेकोरेशन समाविष्ट)"
-        : guests + " guests × " + fmt(pkg.price_per_person) + " (hall rent & available decoration included)";
+      var extraGuests = guests - minGuests;
+      var baseTotal = minGuests * Number(pkg.price_per_person);
+      var extraTotal = extraGuests * Number(pkg.food_per_plate);
+      total = baseTotal + extraTotal;
+      if (extraGuests > 0) {
+        text = isMr
+          ? "(" + minGuests + " × " + fmt(pkg.price_per_person) + ") + (" + extraGuests + " × " + fmt(pkg.food_per_plate) + " अतिरिक्त पाहुणे)"
+          : "(" + minGuests + " × " + fmt(pkg.price_per_person) + ") + (" + extraGuests + " × " + fmt(pkg.food_per_plate) + " extra guests)";
+      } else {
+        text = isMr
+          ? guests + " पाहुणे × " + fmt(pkg.price_per_person) + " (हॉल भाडे व उपलब्ध डेकोरेशन समाविष्ट)"
+          : guests + " guests × " + fmt(pkg.price_per_person) + " (hall rent & available decoration included)";
+      }
     } else {
       var food = guests * Number(pkg.food_per_plate);
       total = Number(below.hall_rent) + Number(below.decoration) + food;
