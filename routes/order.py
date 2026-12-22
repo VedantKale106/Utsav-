@@ -1,7 +1,7 @@
 import os
 from urllib.parse import urlencode
 from flask import Blueprint, request, jsonify
-from datetime import date as date_class, datetime, timedelta, timezone
+from datetime import date as date_class, datetime, timezone
 from bson import ObjectId
 from db import get_db
 from booking_lifecycle import (
@@ -63,7 +63,7 @@ def create_booking_request():
     if booking_date < min_date:
         return jsonify({"error": f"Bookings start from {min_date.strftime('%d %B %Y')}."}), 400
 
-    # --- Validate optional Celebration Package & 8-day advance notice ---
+    # --- Validate optional Celebration Package (8-day notice is advisory only) ---
     selected_package = None
     package_estimate = None
     if package_key:
@@ -71,16 +71,6 @@ def create_booking_request():
         if package_key not in pkg_settings:
             return jsonify({"error": "Invalid package selected."}), 400
         selected_package = pkg_settings[package_key]
-
-        advance_days = int(settings.get("package_advance_days", 8))
-        package_min_date = max(min_date, date_class.today() + timedelta(days=advance_days))
-        if booking_date < package_min_date:
-            return jsonify({
-                "error": (
-                    f"Celebration packages require booking or informing at least {advance_days} days earlier. "
-                    f"Earliest eligible date: {package_min_date.strftime('%d %B %Y')}."
-                )
-            }), 400
 
         try:
             guest_count = int(raw_guest_count)

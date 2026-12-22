@@ -44,7 +44,7 @@
     return toLocalISODate(d);
   }
 
-  // ---- Set minimum date (bookings start date, today, or today + 8 days when package selected) ----
+  // ---- Set minimum date (bookings start date or today; 8-day package notice is advisory only) ----
   const today = toLocalISODate(new Date());
   const baseMinDate = today > bookingsStart ? today : bookingsStart;
 
@@ -58,13 +58,32 @@
     return packagesList.find(function (p) { return p.key === key; }) || null;
   }
 
-  function getPackageMinDate() {
+  function getPackageRecommendedDate() {
     var advDate = addDaysISO(packageAdvanceDays);
     return advDate > baseMinDate ? advDate : baseMinDate;
   }
 
-  function getActiveMinDate() {
-    return getSelectedPackageKey() ? getPackageMinDate() : baseMinDate;
+  const packageNoticeEl = document.getElementById("package-notice");
+  const defaultPackageNoticeHTML = packageNoticeEl ? packageNoticeEl.innerHTML : "";
+  const defaultPackageNoticeClass = packageNoticeEl ? packageNoticeEl.className : "";
+
+  function updatePackageNotice() {
+    if (!packageNoticeEl) return;
+    var pkgKey = getSelectedPackageKey();
+    var selectedDate = dateInput ? dateInput.value.trim() : "";
+    var isShortNotice = pkgKey && selectedDate && selectedDate >= baseMinDate && selectedDate < getPackageRecommendedDate();
+    if (isShortNotice) {
+      packageNoticeEl.className = "mt-3 flex items-start gap-2 rounded-xl bg-amber-50 border border-amber-300 px-3.5 py-2.5 text-xs text-amber-900";
+      var msgEl = packageNoticeEl.querySelector("span");
+      if (msgEl) {
+        msgEl.innerHTML = isMr
+          ? "<strong>अल्प मुदत सूचना:</strong> पॅकेजसाठी सामान्यतः किमान " + packageAdvanceDays + " दिवस आधी कळवणे आवश्यक असते. आपण तरीही ही तारीख बुक करण्याची विनंती पाठवू शकता; पॅकेजची उपलब्धता अ‍ॅडमिनच्या मान्यतेवर अवलंबून असेल."
+          : "<strong>Short-notice request:</strong> Packages normally require at least " + packageAdvanceDays + " days' notice, but you can still submit this booking request. Package availability will be confirmed by the admin.";
+      }
+    } else {
+      packageNoticeEl.className = defaultPackageNoticeClass;
+      packageNoticeEl.innerHTML = defaultPackageNoticeHTML;
+    }
   }
 
   function formatRupees(n) {
@@ -73,7 +92,8 @@
 
   function updatePackageUI() {
     var pkg = getSelectedPackage();
-    if (dateInput) dateInput.setAttribute("min", getActiveMinDate());
+    if (dateInput) dateInput.setAttribute("min", baseMinDate);
+    updatePackageNotice();
 
     if (!packageDetails) return;
     if (!pkg) {
@@ -122,7 +142,7 @@
     if (pkgTotalEl) pkgTotalEl.textContent = formatRupees(total);
   }
 
-  if (dateInput) dateInput.setAttribute("min", getActiveMinDate());
+  if (dateInput) dateInput.setAttribute("min", baseMinDate);
   if (packageSelect) {
     packageSelect.addEventListener("change", function () {
       updatePackageUI();
@@ -150,7 +170,10 @@
 
   // ---- Availability check on date change ----
   if (dateInput) {
-    dateInput.addEventListener("change", triggerAvailabilityCheck);
+    dateInput.addEventListener("change", function () {
+      updatePackageNotice();
+      triggerAvailabilityCheck();
+    });
   }
 
   // ---- Availability check helper ----
@@ -276,13 +299,6 @@
       showError("date", "Please select an event date."); valid = false;
     } else if (date < baseMinDate) {
       showError("date", "Bookings start from " + formatDate(baseMinDate) + "."); valid = false;
-    } else if (pkgKey && date < getPackageMinDate()) {
-      showError(
-        "date",
-        "Packages require booking or informing at least " + packageAdvanceDays +
-        " days earlier. Earliest eligible date: " + formatDate(getPackageMinDate()) + "."
-      );
-      valid = false;
     }
     if (!slot) { showError("slot", "Please select a time slot."); valid = false; }
     if (pkgKey) {

@@ -1,5 +1,5 @@
 from flask import Blueprint, request, jsonify
-from datetime import date as date_class, timedelta
+from datetime import date as date_class
 from db import get_db
 from booking_lifecycle import expire_pending_requests, find_booking_conflict, has_reservation
 from site_settings import conflicting_slot_keys, get_site_settings, packages_by_key, slots_by_key
@@ -36,17 +36,6 @@ def check_availability():
     min_date = max(date_class.today(), bookings_start)
     if booking_date < min_date:
         return jsonify({"error": f"Bookings start from {min_date.strftime('%d %B %Y')}."}), 400
-
-    if package_key:
-        advance_days = int(settings.get("package_advance_days", 8))
-        package_min_date = max(min_date, date_class.today() + timedelta(days=advance_days))
-        if booking_date < package_min_date:
-            return jsonify({
-                "error": (
-                    f"Celebration packages require booking or informing at least {advance_days} days earlier. "
-                    f"Earliest eligible date: {package_min_date.strftime('%d %B %Y')}."
-                )
-            }), 400
 
     try:
         db = get_db()
